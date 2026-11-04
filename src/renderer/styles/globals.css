@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: oklch(0.97 0.005 130);
+    --foreground: oklch(0.20 0.02 145);
+    
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.20 0.02 145);
+    
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.20 0.02 145);
+    
+    --primary: oklch(0.35 0.08 152); /* Deep Forest Green #183F32 / #244E3D */
+    --primary-foreground: oklch(0.98 0.01 140);
+    
+    --secondary: oklch(0.92 0.02 145);
+    --secondary-foreground: oklch(0.25 0.04 150);
+    
+    --muted: oklch(0.94 0.01 140);
+    --muted-foreground: oklch(0.48 0.02 145);
+    
+    --accent: oklch(0.90 0.03 145);
+    --accent-foreground: oklch(0.22 0.05 150);
+    
+    --destructive: oklch(0.55 0.20 25);
+    --destructive-foreground: oklch(0.98 0 0);
+
+    --success: oklch(0.55 0.16 145);
+    --warning: oklch(0.70 0.16 75);
+    --info: oklch(0.58 0.14 240);
+    
+    --border: oklch(0.88 0.01 140);
+    --input: oklch(0.88 0.01 140);
+    --ring: oklch(0.45 0.09 152);
+    
+    --radius: 0.5rem;
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 68px;
+  }
+
+  .dark {
+    --background: oklch(0.12 0.015 150); /* #0E1512 */
+    --foreground: oklch(0.92 0.01 140);
+    
+    --card: oklch(0.16 0.02 150);
+    --card-foreground: oklch(0.92 0.01 140);
+    
+    --popover: oklch(0.16 0.02 150);
+    --popover-foreground: oklch(0.92 0.01 140);
+    
+    --primary: oklch(0.68 0.12 148); /* Sage Accent in Dark Mode */
+    --primary-foreground: oklch(0.12 0.02 150);
+    
+    --secondary: oklch(0.22 0.025 150);
+    --secondary-foreground: oklch(0.90 0.01 140);
+    
+    --muted: oklch(0.20 0.02 150);
+    --muted-foreground: oklch(0.65 0.02 145);
+    
+    --accent: oklch(0.24 0.03 150);
+    --accent-foreground: oklch(0.95 0.01 140);
+    
+    --destructive: oklch(0.50 0.18 25);
+    --destructive-foreground: oklch(0.98 0 0);
+
+    --success: oklch(0.60 0.16 145);
+    --warning: oklch(0.72 0.16 75);
+    --info: oklch(0.62 0.14 240);
+    
+    --border: oklch(0.25 0.02 150);
+    --input: oklch(0.25 0.02 150);
+    --ring: oklch(0.68 0.12 148);
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* RTL typography adjustments */
+  [dir="rtl"] {
+    font-family: system-ui, -apple-system, "Segoe UI", "Tajawal", "Cairo", sans-serif;
+    line-height: 1.6;
+  }
+
+  [dir="ltr"] {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+
+  /* Tabular numbers for financial and biological data */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -1,0 +1,21 @@
+SARDI FARM MANAGER — ANTIGRAVITY START INSTRUCTION
+
+Before doing anything, read the entire file:
+SARDI_FARM_MANAGER_ULTIMATE_MASTER_PROMPT_ANTIGRAVITY_v2.md
+
+That file is the complete product specification and the single source of truth. Follow every applicable requirement in it. Do not summarize it and stop. Your mission is to build the actual Windows desktop application in this workspace.
+
+START NOW:
+1. Inspect the whole workspace, existing source code, dependencies, lockfiles, assets, database files, and documentation. Do not assume the project is empty.
+2. Preserve all existing user work. Before any database migration or potentially destructive operation, create and verify a backup. Never delete, overwrite, rename, or move user data without explicit approval.
+3. Create or update DEVELOPMENT_STATUS.md and docs/architecture/DECISIONS.md with the real inspection findings, architecture choices, risks, dependency compatibility, phased roadmap, and next actions.
+4. Follow PART 00, PART 36, PART 40, and PART 44 of the master specification. Resolve technical choices once and record the reasons. Do not install competing libraries or multiple ORMs.
+5. After inspection and planning, begin implementation immediately. Work in coherent vertical slices: database/schema + migration + business logic + secure IPC + UI + French/Arabic localization + tests + documentation.
+6. Keep the project runnable after each major phase. Run the relevant type-checks, lint, tests, and build checks. Fix critical failures before expanding scope.
+7. Continue automatically through the implementation phases whenever tools, context, and quota permit. Do not stop after a plan, dashboard, database, or static UI. Do not ask me to write code or create files manually. Ask only before irreversible/destructive actions, changing scope, using paid services, or exposing/uploading private data.
+8. Never create fake production data, fake statistics, dead buttons, placeholder modules presented as complete, or claims about tests/builds that were not actually run.
+9. Maintain DEVELOPMENT_STATUS.md after every meaningful task. If the session or quota ends, leave the project in a safe runnable state and write an exact resume checkpoint with completed work, test results, blockers, and the next task.
+10. The goal is a complete, secure, bilingual Arabic/French, offline-first SARDI FARM MANAGER Windows application with reliable SQLite persistence, verified backup/restore, and a tested Windows installer.
+
+FIRST RESPONSE REQUIRED:
+Give me a concise factual inspection report: current project state, reusable code, risks, selected architecture, first implementation task, and any action that genuinely requires my approval. Then start the first safe implementation task; do not wait for approval for routine work.
