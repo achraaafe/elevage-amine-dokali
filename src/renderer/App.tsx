@@ -12,6 +12,7 @@ import { FeedingView } from './modules/feeding/FeedingView';
 import { GenealogyView } from './modules/genealogy/GenealogyView';
 import { CalendarView } from './modules/calendar/CalendarView';
 import { ReportsView } from './modules/reports/ReportsView';
+import { LifecycleWorkflowView } from './modules/lifecycle/LifecycleWorkflowView';
 import { useTranslation } from 'react-i18next';
 import { HeartHandshake, Baby, Stethoscope, Wheat, Calendar, Layers } from 'lucide-react';
 
@@ -41,6 +42,8 @@ export default function App() {
             onNavigate={(view) => setCurrentView(view)}
           />
         );
+      case 'workflow':
+        return <LifecycleWorkflowView />;
       case 'animals':
         return <AnimalsView />;
       case 'finance':

@@ -20,6 +20,7 @@ import {
   Scale,
   GitFork,
   BarChart3,
+  BookOpen,
 } from 'lucide-react';
 import { SheepIcon } from '../ui/SheepIcon';
 
@@ -64,6 +65,7 @@ export const Shell: React.FC<ShellProps> = ({
       title: t('nav.general'),
       items: [
         { id: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+        { id: 'workflow', label: 'Guide & Organisation', icon: BookOpen },
         { id: 'calendar', label: t('nav.calendar'), icon: Calendar },
       ],
     },
