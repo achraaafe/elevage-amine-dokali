@@ -5,6 +5,11 @@ import { DashboardView } from './modules/dashboard/DashboardView';
 import { AnimalsView } from './modules/animals/AnimalsView';
 import { FinanceView } from './modules/finance/FinanceView';
 import { SettingsView } from './modules/settings/SettingsView';
+import { BreedingView } from './modules/breeding/BreedingView';
+import { WeightsView } from './modules/weights/WeightsView';
+import { HealthView } from './modules/health/HealthView';
+import { FeedingView } from './modules/feeding/FeedingView';
+import { GenealogyView } from './modules/genealogy/GenealogyView';
 import { useTranslation } from 'react-i18next';
 import { HeartHandshake, Baby, Stethoscope, Wheat, Calendar, Layers } from 'lucide-react';
 
@@ -41,45 +46,16 @@ export default function App() {
       case 'settings':
         return <SettingsView />;
       case 'breeding':
-        return (
-          <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3">
-            <HeartHandshake className="w-10 h-10 mx-auto text-primary opacity-60" />
-            <h3 className="text-base font-bold text-foreground">{t('nav.breeding')}</h3>
-            <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Planification des saillies naturelles et contrôlées, attribution des béliers reproducteurs Sardi aux lots de brebis.
-            </p>
-          </div>
-        );
       case 'births':
-        return (
-          <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3">
-            <Baby className="w-10 h-10 mx-auto text-warning opacity-60" />
-            <h3 className="text-base font-bold text-foreground">{t('nav.births')}</h3>
-            <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Enregistrement des agnelages, prolificité, taux de mortalité néonatale et filiation directe.
-            </p>
-          </div>
-        );
+        return <BreedingView />;
+      case 'weights':
+        return <WeightsView />;
       case 'health':
-        return (
-          <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3">
-            <Stethoscope className="w-10 h-10 mx-auto text-info opacity-60" />
-            <h3 className="text-base font-bold text-foreground">{t('nav.treatments')}</h3>
-            <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Carnet sanitaire individuel et collectif, déparasitage, vaccination enterotoxémie, respect des délais d'attente.
-            </p>
-          </div>
-        );
+        return <HealthView />;
       case 'feeding':
-        return (
-          <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3">
-            <Wheat className="w-10 h-10 mx-auto text-warning opacity-60" />
-            <h3 className="text-base font-bold text-foreground">{t('nav.feed_inventory')}</h3>
-            <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Gestion des rations alimentaires (foin, orge, concentré) et seuils d'alerte pour le stock de fourrage.
-            </p>
-          </div>
-        );
+        return <FeedingView />;
+      case 'genealogy':
+        return <GenealogyView />;
       case 'calendar':
         return (
           <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3">

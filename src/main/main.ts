@@ -20,12 +20,17 @@ let mainWindow: BrowserWindow | null = null;
 let db: any = null;
 
 function createWindow() {
+  console.log('>>> Launching SARDI FARM MANAGER window...');
+  const devUrl = process.env.VITE_DEV_SERVER_URL || process.env['ELECTRON_RENDERER_URL'];
+  console.log('>>> Dev server URL:', devUrl);
+
   mainWindow = new BrowserWindow({
     width: 1366,
     height: 860,
     minWidth: 1024,
     minHeight: 700,
-    show: false,
+    show: true, // Show immediately
+    center: true,
     autoHideMenuBar: true,
     title: 'SARDI FARM MANAGER',
     webPreferences: {
@@ -36,15 +41,24 @@ function createWindow() {
     },
   });
 
-  mainWindow.once('ready-to-show', () => {
-    mainWindow?.show();
+  mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
+    console.error('>>> Window failed to load:', errorCode, errorDescription);
   });
 
-  if (process.env.VITE_DEV_SERVER_URL) {
-    mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
+  mainWindow.webContents.on('did-finish-load', () => {
+    console.log('>>> Window finished loading successfully.');
+  });
+
+  if (devUrl) {
+    mainWindow.loadURL(devUrl);
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    const htmlPath = path.join(__dirname, '../dist/index.html');
+    console.log('>>> Loading local build file:', htmlPath);
+    mainWindow.loadFile(htmlPath);
   }
+
+  mainWindow.show();
+  mainWindow.focus();
 }
 
 // Initialize SQLite database

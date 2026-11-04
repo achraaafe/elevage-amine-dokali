@@ -17,6 +17,8 @@ import {
   ShieldCheck,
   Calendar,
   Layers,
+  Scale,
+  GitFork,
 } from 'lucide-react';
 import { SheepIcon } from '../ui/SheepIcon';
 
@@ -70,7 +72,8 @@ export const Shell: React.FC<ShellProps> = ({
         { id: 'animals', label: t('nav.all_animals'), icon: SheepIcon },
         { id: 'breeding', label: t('nav.breeding'), icon: HeartHandshake },
         { id: 'births', label: t('nav.births'), icon: Baby },
-        { id: 'groups', label: t('nav.groups'), icon: Layers },
+        { id: 'weights', label: t('nav.weights'), icon: Scale },
+        { id: 'genealogy', label: t('nav.genealogy'), icon: GitFork },
       ],
     },
     {
