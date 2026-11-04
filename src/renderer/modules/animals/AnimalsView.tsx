@@ -7,8 +7,10 @@ import {
   X,
   Check,
   Scale,
+  Eye,
 } from 'lucide-react';
 import { SheepIcon } from '../../components/ui/SheepIcon';
+import { AnimalDetailModal } from '../../components/animals/AnimalDetailModal';
 
 interface AnimalsViewProps {
   onWeightModal?: (animalId: number) => void;
@@ -21,6 +23,7 @@ export const AnimalsView: React.FC<AnimalsViewProps> = () => {
   const [search, setSearch] = useState('');
   const [filterSex, setFilterSex] = useState<string>('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedAnimal, setSelectedAnimal] = useState<any | null>(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -163,12 +166,13 @@ export const AnimalsView: React.FC<AnimalsViewProps> = () => {
                 <th className="px-4 py-3 text-start">Poids actuel</th>
                 <th className="px-4 py-3 text-start">Date naissance</th>
                 <th className="px-4 py-3 text-start">Statut</th>
+                <th className="px-4 py-3 text-end">Fiche & QR</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {filteredAnimals.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
+                  <td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">
                     <SheepIcon className="w-8 h-8 mx-auto mb-2 opacity-40" />
                     <p className="font-medium">Aucun animal enregistré</p>
                     <p className="text-[11px] mt-1">
@@ -178,12 +182,18 @@ export const AnimalsView: React.FC<AnimalsViewProps> = () => {
                 </tr>
               ) : (
                 filteredAnimals.map((animal) => (
-                  <tr key={animal.id} className="hover:bg-accent/40 transition-colors">
+                  <tr
+                    key={animal.id}
+                    onClick={() => setSelectedAnimal(animal)}
+                    className="hover:bg-accent/40 transition-colors cursor-pointer group"
+                  >
                     <td className="px-4 py-3 font-semibold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
                       <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
                         {animal.sex}
                       </div>
-                      <span className="font-mono tracking-tight">{animal.tagNumber}</span>
+                      <span className="font-mono tracking-tight group-hover:text-primary transition-colors">
+                        {animal.tagNumber}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-foreground font-medium">
                       {animal.name || animal.visualId || '-'}
@@ -213,6 +223,18 @@ export const AnimalsView: React.FC<AnimalsViewProps> = () => {
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success/15 text-success">
                         Actif
                       </span>
+                    </td>
+                    <td className="px-4 py-3 text-end">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedAnimal(animal);
+                        }}
+                        className="p-1 rounded-md text-muted-foreground hover:text-primary hover:bg-accent transition-colors"
+                        title="Voir la fiche détaillée & QR Code"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -354,6 +376,14 @@ export const AnimalsView: React.FC<AnimalsViewProps> = () => {
             </form>
           </div>
         </div>
+      )}
+      {/* Animal Detail Passport Modal */}
+      {selectedAnimal && (
+        <AnimalDetailModal
+          animal={selectedAnimal}
+          animals={animalsList}
+          onClose={() => setSelectedAnimal(null)}
+        />
       )}
     </div>
   );

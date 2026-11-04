@@ -19,6 +19,7 @@ import {
   Layers,
   Scale,
   GitFork,
+  BarChart3,
 } from 'lucide-react';
 import { SheepIcon } from '../ui/SheepIcon';
 
@@ -92,6 +93,12 @@ export const Shell: React.FC<ShellProps> = ({
       title: t('nav.finance'),
       items: [
         { id: 'finance', label: t('nav.finance_dashboard'), icon: Coins },
+      ],
+    },
+    {
+      title: t('nav.analytics'),
+      items: [
+        { id: 'reports', label: t('nav.reports'), icon: BarChart3 },
       ],
     },
     {

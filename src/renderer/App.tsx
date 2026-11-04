@@ -10,6 +10,8 @@ import { WeightsView } from './modules/weights/WeightsView';
 import { HealthView } from './modules/health/HealthView';
 import { FeedingView } from './modules/feeding/FeedingView';
 import { GenealogyView } from './modules/genealogy/GenealogyView';
+import { CalendarView } from './modules/calendar/CalendarView';
+import { ReportsView } from './modules/reports/ReportsView';
 import { useTranslation } from 'react-i18next';
 import { HeartHandshake, Baby, Stethoscope, Wheat, Calendar, Layers } from 'lucide-react';
 
@@ -57,15 +59,9 @@ export default function App() {
       case 'genealogy':
         return <GenealogyView />;
       case 'calendar':
-        return (
-          <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3">
-            <Calendar className="w-10 h-10 mx-auto text-primary opacity-60" />
-            <h3 className="text-base font-bold text-foreground">{t('nav.calendar')}</h3>
-            <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Planning des mises bas prévues, rappels de vaccinations et calendrier de préparation de l'Aïd.
-            </p>
-          </div>
-        );
+        return <CalendarView />;
+      case 'reports':
+        return <ReportsView />;
       case 'groups':
         return (
           <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3">
