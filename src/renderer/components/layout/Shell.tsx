@@ -50,6 +50,9 @@ export const Shell: React.FC<ShellProps> = ({
     document.documentElement.classList.contains('dark')
   );
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('synced');
+  const [currentPalette, setCurrentPalette] = useState<'blue' | 'olive' | 'sand'>(
+    (localStorage.getItem('sardi_palette') as 'blue' | 'olive' | 'sand') || 'blue'
+  );
 
   useEffect(() => {
     setSyncStatus(getSyncStatus());
@@ -72,6 +75,16 @@ export const Shell: React.FC<ShellProps> = ({
       setIsDarkMode(true);
       localStorage.setItem('sardi_theme', 'dark');
     }
+  };
+
+  const togglePalette = (palette: 'blue' | 'olive' | 'sand') => {
+    const paletteMap: Record<string, string> = {
+      blue: 'ciel',
+      olive: 'olive',
+      sand: 'sable'
+    };
+    document.documentElement.setAttribute('data-pal', paletteMap[palette]);
+    localStorage.setItem('sardi_palette', palette);
   };
 
   const navigationSections = [
@@ -145,6 +158,43 @@ export const Shell: React.FC<ShellProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {/* Palette Switcher Mobile */}
+          <div className="flex items-center gap-1 px-2 py-1 rounded-full" style={{ background: 'var(--s2)', border: '1px solid var(--line)' }}>
+            <button
+              onClick={() => { togglePalette('blue'); setCurrentPalette('blue'); }}
+              className="w-[18px] h-[18px] rounded-full transition-all"
+              style={{
+                background: 'linear-gradient(135deg, #3D6FCB, #5FB3C9)',
+                border: currentPalette === 'blue' ? '2px solid var(--ink)' : '2px solid var(--bg)',
+                outline: currentPalette === 'blue' ? '2px solid var(--bg)' : 'none'
+              }}
+              aria-label="Ciel palette"
+              aria-pressed={currentPalette === 'blue'}
+            />
+            <button
+              onClick={() => { togglePalette('olive'); setCurrentPalette('olive'); }}
+              className="w-[18px] h-[18px] rounded-full transition-all"
+              style={{
+                background: 'linear-gradient(135deg, #4F7022, #B8862B)',
+                border: currentPalette === 'olive' ? '2px solid var(--ink)' : '2px solid var(--bg)',
+                outline: currentPalette === 'olive' ? '2px solid var(--bg)' : 'none'
+              }}
+              aria-label="Olive palette"
+              aria-pressed={currentPalette === 'olive'}
+            />
+            <button
+              onClick={() => { togglePalette('sand'); setCurrentPalette('sand'); }}
+              className="w-[18px] h-[18px] rounded-full transition-all"
+              style={{
+                background: 'linear-gradient(135deg, #A84B25, #C58B2A)',
+                border: currentPalette === 'sand' ? '2px solid var(--ink)' : '2px solid var(--bg)',
+                outline: currentPalette === 'sand' ? '2px solid var(--bg)' : 'none'
+              }}
+              aria-label="Sable palette"
+              aria-pressed={currentPalette === 'sand'}
+            />
+          </div>
+          
           <button
             onClick={toggleLanguage}
             className="p-2 rounded-lg hover:bg-[var(--s2)] transition-colors"
@@ -292,6 +342,43 @@ export const Shell: React.FC<ShellProps> = ({
           </button>
 
           <div className="flex items-center gap-1.5">
+            {/* Palette Switcher */}
+            <div className="flex items-center gap-1 px-2 py-1 rounded-full" style={{ background: 'var(--s2)', border: '1px solid var(--line)' }}>
+              <button
+                onClick={() => { togglePalette('blue'); setCurrentPalette('blue'); }}
+                className="w-[22px] h-[22px] rounded-full transition-all"
+                style={{
+                  background: 'linear-gradient(135deg, #3D6FCB, #5FB3C9)',
+                  border: currentPalette === 'blue' ? '2px solid var(--ink)' : '2px solid var(--bg)',
+                  outline: currentPalette === 'blue' ? '2px solid var(--bg)' : 'none'
+                }}
+                aria-label="Ciel palette"
+                aria-pressed={currentPalette === 'blue'}
+              />
+              <button
+                onClick={() => { togglePalette('olive'); setCurrentPalette('olive'); }}
+                className="w-[22px] h-[22px] rounded-full transition-all"
+                style={{
+                  background: 'linear-gradient(135deg, #4F7022, #B8862B)',
+                  border: currentPalette === 'olive' ? '2px solid var(--ink)' : '2px solid var(--bg)',
+                  outline: currentPalette === 'olive' ? '2px solid var(--bg)' : 'none'
+                }}
+                aria-label="Olive palette"
+                aria-pressed={currentPalette === 'olive'}
+              />
+              <button
+                onClick={() => { togglePalette('sand'); setCurrentPalette('sand'); }}
+                className="w-[22px] h-[22px] rounded-full transition-all"
+                style={{
+                  background: 'linear-gradient(135deg, #A84B25, #C58B2A)',
+                  border: currentPalette === 'sand' ? '2px solid var(--ink)' : '2px solid var(--bg)',
+                  outline: currentPalette === 'sand' ? '2px solid var(--bg)' : 'none'
+                }}
+                aria-label="Sable palette"
+                aria-pressed={currentPalette === 'sand'}
+              />
+            </div>
+            
             <button
               onClick={toggleLanguage}
               className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all"
