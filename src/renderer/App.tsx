@@ -23,6 +23,27 @@ export default function App() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
+  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+
+  // Load saved palette
+  useEffect(() => {
+    const savedPalette = localStorage.getItem('sardi_palette') || 'blue';
+    const paletteMap: Record<string, string> = {
+      blue: 'ciel',
+      olive: 'olive',
+      sand: 'sable'
+    };
+    document.documentElement.setAttribute('data-pal', paletteMap[savedPalette] || 'ciel');
+  }, []);
+
+  // Cursor glow effect
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setCursorPos({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
 
   useEffect(() => {
     // Vérifier l'authentification via localStorage
@@ -101,9 +122,22 @@ export default function App() {
 
   return (
     <>
+      {/* Aurora Background */}
+      <div className="sf-aurora">
+        <div className="sf-aurora-blob sf-aurora-blob-1" />
+        <div className="sf-aurora-blob sf-aurora-blob-2" />
+        <div className="sf-aurora-blob sf-aurora-blob-3" />
+      </div>
+
+      {/* Cursor Glow */}
+      <div 
+        className="sf-cursor-glow" 
+        style={{ left: cursorPos.x, top: cursorPos.y }}
+      />
+
       {loading ? (
-        <div className="min-h-screen flex items-center justify-center bg-background">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)', color: 'var(--ink)' }}>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2" style={{ borderColor: 'var(--ac)' }}></div>
         </div>
       ) : !isAuthenticated ? (
         <LoginView />

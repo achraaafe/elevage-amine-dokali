@@ -45,6 +45,7 @@ export const Shell: React.FC<ShellProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(
     document.documentElement.classList.contains('dark')
   );
@@ -125,42 +126,94 @@ export const Shell: React.FC<ShellProps> = ({
   ];
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-foreground">
+    <div className="flex h-screen w-screen overflow-hidden" style={{ background: 'var(--bg)', color: 'var(--ink)' }}>
+      {/* MOBILE HEADER */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 h-16 flex items-center justify-between px-4" style={{ background: 'var(--s1)', borderBottom: '1px solid var(--line)' }}>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="p-2 rounded-lg hover:bg-[var(--s2)] transition-colors"
+            style={{ color: 'var(--ink)' }}
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white" style={{ background: 'linear-gradient(135deg, var(--ac), var(--gold))' }}>
+              <SheepIcon className="w-4 h-4" />
+            </div>
+            <span className="font-semibold text-sm">{t('shell.farm_name')}</span>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleLanguage}
+            className="p-2 rounded-lg hover:bg-[var(--s2)] transition-colors"
+            style={{ color: 'var(--ink)' }}
+          >
+            <Languages className="w-5 h-5" />
+          </button>
+          <button
+            onClick={toggleTheme}
+            className="p-2 rounded-lg hover:bg-[var(--s2)] transition-colors"
+            style={{ color: 'var(--ink)' }}
+          >
+            {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* MOBILE MENU OVERLAY */}
+      {isMobileMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
       {/* SIDEBAR */}
       <aside
-        className={`relative flex flex-col border-r border-border/50 glass transition-all duration-300 ease-out ${
-          collapsed ? 'w-[78px]' : 'w-[296px]'
-        }`}
+        className={`fixed lg:relative z-50 lg:z-auto flex flex-col transition-all duration-300 ease-out ${
+          isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        } ${collapsed ? 'w-[72px]' : 'w-[240px]'} h-screen lg:h-auto`}
+        style={{ background: 'var(--s1)', borderInlineStart: '1px solid var(--line)' }}
       >
         {/* Farm Brand Header */}
-        <div className="flex items-center h-16 px-4 border-b border-border/50">
+        <div className="flex items-center h-16 px-4" style={{ borderBottom: '1px solid var(--line)' }}>
           {!collapsed ? (
             <div className="flex items-center gap-3 flex-1 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 ring-1 ring-indigo-500/30 transition-transform hover:scale-105 animate-gradient">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg" style={{ background: 'linear-gradient(135deg, var(--ac), var(--gold))' }}>
                 <SheepIcon className="w-5 h-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <h1 className="text-sm font-bold tracking-tight gradient-text truncate">
+                <h1 className="text-sm font-bold truncate" style={{ color: 'var(--ink)' }}>
                   {t('shell.farm_name')}
                 </h1>
-                <p className="text-[9px] text-muted-foreground uppercase tracking-[0.2em]">
+                <p className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--mut)' }}>
                   {t('shell.manager')}
                 </p>
               </div>
+              {/* Mobile close button */}
+              <button
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="lg:hidden p-2 rounded-lg hover:bg-[var(--s2)]"
+                style={{ color: 'var(--ink)' }}
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
             </div>
           ) : (
-            <div className="w-10 h-10 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 ring-1 ring-indigo-500/30 animate-gradient">
+            <div className="w-10 h-10 mx-auto rounded-xl flex items-center justify-center text-white shadow-lg" style={{ background: 'linear-gradient(135deg, var(--ac), var(--gold))' }}>
               <SheepIcon className="w-5 h-5" />
             </div>
           )}
         </div>
 
         {/* Navigation Items */}
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-4">
           {navigationSections.map((section, idx) => (
-            <div key={idx} className="animate-slideIn" style={{ animationDelay: `${idx * 50}ms` }}>
+            <div key={idx}>
               {!collapsed && (
-                <div className="px-2 mb-2 text-[10px] font-semibold tracking-widest text-muted-foreground/70 uppercase">
+                <div className="px-2 mb-2 text-[12px] font-semibold tracking-wider uppercase" style={{ color: 'var(--mut)' }}>
                   {section.title}
                 </div>
               )}
@@ -171,16 +224,29 @@ export const Shell: React.FC<ShellProps> = ({
                   return (
                     <button
                       key={item.id}
-                      onClick={() => onNavigate(item.id)}
+                      onClick={() => {
+                        onNavigate(item.id);
+                        setIsMobileMenuOpen(false);
+                      }}
                       title={collapsed ? item.label : undefined}
-                      className={`group w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl transition-all duration-200 card-hover ${
-                        isActive
-                          ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-lg shadow-indigo-500/25'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
-                      } ${collapsed ? 'justify-center' : 'justify-start'}`}
+                      className="group w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200"
+                      style={{
+                        background: isActive ? 'linear-gradient(270deg, var(--acs), transparent)' : 'transparent',
+                        color: isActive ? 'var(--ac)' : 'var(--mut)'
+                      }}
                     >
                       <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? '' : 'group-hover:scale-110 transition-transform'}`} />
                       {!collapsed && <span className="text-sm font-medium truncate">{item.label}</span>}
+                      {isActive && (
+                        <div 
+                          className="absolute inset-block-end-0 w-[3px] rounded-full"
+                          style={{ 
+                            background: 'var(--ac)',
+                            insetInlineEnd: '-14px',
+                            position: 'absolute'
+                          }}
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -190,10 +256,11 @@ export const Shell: React.FC<ShellProps> = ({
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="p-3 border-t border-border">
+        <div className="hidden lg:block p-3" style={{ borderTop: '1px solid var(--line)' }}>
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="w-full flex items-center justify-center gap-2 px-2 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all hover:scale-105 active:scale-95"
+            className="w-full flex items-center justify-center gap-2 px-2 py-2 rounded-lg transition-all"
+            style={{ color: 'var(--mut)' }}
             title={collapsed ? t('shell.expand') : t('shell.collapse')}
           >
             {collapsed ? (
@@ -209,16 +276,17 @@ export const Shell: React.FC<ShellProps> = ({
       </aside>
 
       {/* MAIN CONTAINER */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
-        {/* TOP BAR */}
-        <header className="h-16 border-b border-border/50 glass px-6 flex items-center justify-between shrink-0">
+      <div className="flex-1 flex flex-col h-full overflow-hidden pt-16 lg:pt-0">
+        {/* TOP BAR - Desktop only */}
+        <header className="hidden lg:flex h-16 items-center justify-between shrink-0 px-6" style={{ borderBottom: '1px solid var(--line)', background: 'color-mix(in srgb, var(--bg) 78%, transparent)', backdropFilter: 'blur(14px)' }}>
           <button
             onClick={onOpenCommandPalette}
-            className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 hover:from-slate-200 hover:to-slate-300 dark:hover:from-slate-700 dark:hover:to-slate-600 border border-border/60 text-sm text-muted-foreground transition-all hover:shadow-lg hover:shadow-indigo-500/5 hover:scale-[1.01] active:scale-[0.99] group"
+            className="flex items-center gap-2.5 px-4 py-2.5 rounded-lg max-w-[460px] flex-1"
+            style={{ background: 'var(--s1)', border: '1px solid var(--line)', color: 'var(--mut)' }}
           >
-            <Search className="w-4 h-4 group-hover:text-indigo-500 transition-colors" />
-            <span className="flex-1 text-left truncate">{t('common.search')}</span>
-            <kbd className="text-[10px] bg-white dark:bg-slate-800 border border-border/60 px-2 py-0.5 rounded-lg font-mono text-muted-foreground">
+            <Search className="w-4 h-4" />
+            <span className="flex-1 text-left truncate text-sm">{t('common.search')}</span>
+            <kbd className="text-[10px] px-2 py-0.5 rounded font-mono" style={{ background: 'var(--s2)', border: '1px solid var(--line)', color: 'var(--mut)' }}>
               ⌘K
             </kbd>
           </button>
@@ -226,32 +294,34 @@ export const Shell: React.FC<ShellProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all hover:scale-105 active:scale-95"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all"
+              style={{ color: 'var(--mut)' }}
             >
               <Languages className="w-4 h-4" />
               <span className="uppercase font-medium">{i18n.language}</span>
             </button>
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all hover:scale-105 active:scale-95"
+              className="p-2 rounded-lg transition-all"
+              style={{ color: 'var(--mut)' }}
             >
               {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-            <div className="w-px h-6 bg-border/60 mx-2" />
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all card-hover ${
+            <div className="w-px h-6 mx-2" style={{ background: 'var(--line)' }} />
+            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all ${
               syncStatus === 'synced' 
-                ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
+                ? 'text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' 
                 : syncStatus === 'syncing'
-                ? 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                ? 'text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                 : syncStatus === 'offline'
-                ? 'bg-red-500/10 text-red-500 border-red-500/20'
-                : 'bg-muted text-muted-foreground border-border'
+                ? 'text-red-600 dark:text-red-400 border-red-200 dark:border-red-800'
+                : 'text-stone-600 dark:text-stone-400 border-stone-200 dark:border-stone-700'
             }`}>
               {syncStatus === 'synced' && <CheckCircle className="w-4 h-4" />}
               {syncStatus === 'syncing' && <RefreshCw className="w-4 h-4 animate-spin" />}
               {syncStatus === 'offline' && <CloudOff className="w-4 h-4" />}
               {syncStatus === 'pending' && <Cloud className="w-4 h-4" />}
-              <span className="text-xs font-medium">
+              <span className="text-xs font-medium hidden sm:inline">
                 {syncStatus === 'synced' && t('shell.sync')}
                 {syncStatus === 'syncing' && t('shell.syncing')}
                 {syncStatus === 'offline' && t('shell.offline')}
@@ -263,7 +333,7 @@ export const Shell: React.FC<ShellProps> = ({
 
         {/* CONTENT AREA */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="h-full p-6 lg:p-8 max-w-[1600px] mx-auto animate-fadeIn">
+          <div className="h-full p-4 lg:p-6 max-w-[1280px] mx-auto">
             {children}
           </div>
         </main>
