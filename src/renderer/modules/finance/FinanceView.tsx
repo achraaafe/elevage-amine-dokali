@@ -173,14 +173,14 @@ export const FinanceView: React.FC = () => {
   const netBalance = getBalance();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       {/* Header and Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-slideUp">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight gradient-text">
+          <h2 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
             {t('nav.finance_dashboard')}
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs mt-0.5" style={{ color: 'var(--mut)' }}>
             {t('finance.subtitle')}
           </p>
         </div>
@@ -188,13 +188,23 @@ export const FinanceView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:from-indigo-600 hover:to-purple-600 px-4 py-2.5 rounded-xl text-xs font-medium transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2.5 rounded-xl text-xs font-medium transition-all hover:scale-105 cursor-pointer"
+            style={{
+              background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+              color: 'var(--btx)',
+              boxShadow: '0 6px 18px -6px var(--ac)',
+            }}
           >
             <Plus className="w-4 h-4" />
             <span>{t('finance.new_transaction')}</span>
           </button>
           <button
-            className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-emerald-500 to-teal-500 text-white hover:from-emerald-600 hover:to-teal-600 px-3 py-2.5 rounded-xl text-xs font-medium transition-all hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/25 cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-3 py-2.5 rounded-xl text-xs font-medium transition-all hover:scale-105 cursor-pointer"
+            style={{
+              background: 'var(--acs)',
+              border: '1px solid var(--acs)',
+              color: 'var(--ac)',
+            }}
           >
             <Download className="w-4 h-4" />
             <span>{t('common.export')}</span>
@@ -203,13 +213,29 @@ export const FinanceView: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 bg-card border border-border/50 rounded-2xl p-4 shadow-md card-hover animate-slideIn" style={{ animationDelay: '100ms' }}>
+      <div 
+        className="flex flex-wrap items-center gap-3 p-4 transition-all duration-200 hover:-translate-y-1"
+        style={{
+          background: 'var(--s1)',
+          border: '1px solid var(--line)',
+          borderRadius: '1.125rem',
+          boxShadow: 'var(--sh)',
+          backdropFilter: 'blur(10px) saturate(150%)',
+        }}
+      >
         <div className="flex items-center space-x-2 rtl:space-x-reverse">
-          <Filter className="w-4 h-4 text-indigo-500" />
-          <span className="text-xs font-medium text-muted-foreground">{t('finance.filters')}</span>
+          <Filter className="w-4 h-4" style={{ color: 'var(--ac)' }} />
+          <span className="text-xs font-medium" style={{ color: 'var(--mut)' }}>{t('finance.filters')}</span>
         </div>
         <select
-          className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-border/50 rounded-xl px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+          className="text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+          style={{
+            background: 'var(--s2)',
+            border: '1px solid var(--line)',
+            borderRadius: '0.75rem',
+            padding: '0.5625rem 0.8125rem',
+            color: 'var(--ink)',
+          }}
           value={filterType}
           onChange={(e) => setFilterType(e.target.value as 'all' | 'income' | 'expense')}
         >
@@ -218,7 +244,14 @@ export const FinanceView: React.FC = () => {
           <option value="expense">{t('finance.expense_only')}</option>
         </select>
         <select
-          className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-border/50 rounded-xl px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+          className="text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+          style={{
+            background: 'var(--s2)',
+            border: '1px solid var(--line)',
+            borderRadius: '0.75rem',
+            padding: '0.5625rem 0.8125rem',
+            color: 'var(--ink)',
+          }}
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
         >
@@ -233,113 +266,137 @@ export const FinanceView: React.FC = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-md card-hover flex items-center justify-between animate-slideIn" style={{ animationDelay: '200ms' }}>
+        <div 
+          className="p-5 rounded-2xl transition-all duration-200 hover:-translate-y-1 flex items-center justify-between"
+          style={{
+            background: 'var(--s1)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--sh)',
+            backdropFilter: 'blur(10px) saturate(150%)',
+          }}
+        >
           <div>
-            <p className="text-xs font-medium text-muted-foreground">{t('finance.total_income')}</p>
+            <p className="text-xs font-medium" style={{ color: 'var(--mut)' }}>{t('finance.total_income')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
-              <span className="text-2xl font-bold tracking-tight text-emerald-500 tabular-nums gradient-text">
+              <span className="text-2xl font-bold tracking-tight tabular-nums" style={{ color: 'var(--ac)' }}>
                 +{totalIncome.toLocaleString()}
               </span>
-              <span className="text-xs text-muted-foreground">{t('common.currency')}</span>
+              <span className="text-xs" style={{ color: 'var(--mut)' }}>{t('common.currency')}</span>
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 text-emerald-500 border border-emerald-500/20">
-            <TrendingUp className="w-5 h-5" />
+          <div className="p-3 rounded-xl" style={{ background: 'var(--acs)' }}>
+            <TrendingUp className="w-5 h-5" style={{ color: 'var(--ac)' }} />
           </div>
         </div>
 
-        <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-md card-hover flex items-center justify-between animate-slideIn" style={{ animationDelay: '250ms' }}>
+        <div 
+          className="p-5 rounded-2xl transition-all duration-200 hover:-translate-y-1 flex items-center justify-between"
+          style={{
+            background: 'var(--s1)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--sh)',
+            backdropFilter: 'blur(10px) saturate(150%)',
+          }}
+        >
           <div>
-            <p className="text-xs font-medium text-muted-foreground">{t('finance.total_expenses')}</p>
+            <p className="text-xs font-medium" style={{ color: 'var(--mut)' }}>{t('finance.total_expenses')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
-              <span className="text-2xl font-bold tracking-tight text-red-500 tabular-nums">
+              <span className="text-2xl font-bold tracking-tight tabular-nums" style={{ color: 'var(--clay)' }}>
                 -{totalExpense.toLocaleString()}
               </span>
-              <span className="text-xs text-muted-foreground">{t('common.currency')}</span>
+              <span className="text-xs" style={{ color: 'var(--mut)' }}>{t('common.currency')}</span>
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-gradient-to-br from-red-500/10 to-pink-500/10 text-red-500 border border-red-500/20">
-            <TrendingDown className="w-5 h-5" />
+          <div className="p-3 rounded-xl" style={{ background: 'rgba(201, 91, 124, 0.13)' }}>
+            <TrendingDown className="w-5 h-5" style={{ color: 'var(--clay)' }} />
           </div>
         </div>
 
-        <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-md card-hover flex items-center justify-between animate-slideIn" style={{ animationDelay: '300ms' }}>
+        <div 
+          className="p-5 rounded-2xl transition-all duration-200 hover:-translate-y-1 flex items-center justify-between"
+          style={{
+            background: 'var(--s1)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--sh)',
+            backdropFilter: 'blur(10px) saturate(150%)',
+          }}
+        >
           <div>
-            <p className="text-xs font-medium text-muted-foreground">{t('finance.balance')}</p>
+            <p className="text-xs font-medium" style={{ color: 'var(--mut)' }}>{t('finance.balance')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
-              <span
-                className={`text-2xl font-bold tracking-tight tabular-nums ${
-                  netBalance >= 0 ? 'text-emerald-500' : 'text-red-500'
-                }`}
-              >
+              <span className="text-2xl font-bold tracking-tight tabular-nums" style={{ color: netBalance >= 0 ? 'var(--ac)' : 'var(--clay)' }}>
                 {netBalance.toLocaleString()}
               </span>
-              <span className="text-xs text-muted-foreground">{t('common.currency')}</span>
+              <span className="text-xs" style={{ color: 'var(--mut)' }}>{t('common.currency')}</span>
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-500 border border-indigo-500/20">
-            <Coins className="w-5 h-5" />
+          <div className="p-3 rounded-xl" style={{ background: 'var(--acs)' }}>
+            <Coins className="w-5 h-5" style={{ color: 'var(--ac)' }} />
           </div>
         </div>
       </div>
 
       {/* Transactions Table */}
-      <div className="bg-card border border-border/50 rounded-2xl overflow-hidden shadow-md animate-slideIn" style={{ animationDelay: '400ms' }}>
-        <div className="p-4 border-b border-border/50 flex items-center justify-between bg-gradient-to-r from-indigo-500/5 to-purple-500/5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+      <div 
+        className="rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1"
+        style={{
+          background: 'var(--s1)',
+          border: '1px solid var(--line)',
+          boxShadow: 'var(--sh)',
+          backdropFilter: 'blur(10px) saturate(150%)',
+        }}
+      >
+        <div className="p-4 flex items-center justify-between" style={{ borderBottom: '1px solid var(--line)', background: 'var(--s2)' }}>
+          <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--mut)' }}>
             {t('finance.history')} ({filteredTransactions.length})
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-start text-xs">
-            <thead className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border-b border-border/50 text-muted-foreground font-semibold uppercase tracking-wider text-[11px]">
+            <thead style={{ background: 'var(--acs)', borderBottom: '1px solid var(--line)' }}>
               <tr>
-                <th className="px-4 py-3 text-start">{t('finance.table_date')}</th>
-                <th className="px-4 py-3 text-start">{t('finance.table_type')}</th>
-                <th className="px-4 py-3 text-start">{t('finance.table_category')}</th>
-                <th className="px-4 py-3 text-start">{t('finance.table_counterparty')}</th>
-                <th className="px-4 py-3 text-start">{t('finance.table_payment')}</th>
-                <th className="px-4 py-3 text-start">{t('finance.table_reference')}</th>
-                <th className="px-4 py-3 text-end">{t('finance.table_amount')}</th>
-                <th className="px-4 py-3 text-center">{t('finance.table_actions')}</th>
+                <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('finance.table_date')}</th>
+                <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('finance.table_type')}</th>
+                <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('finance.table_category')}</th>
+                <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('finance.table_counterparty')}</th>
+                <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('finance.table_payment')}</th>
+                <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('finance.table_reference')}</th>
+                <th className="px-4 py-3 text-end font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('finance.table_amount')}</th>
+                <th className="px-4 py-3 text-center font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('finance.table_actions')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody style={{ borderBottom: '1px solid var(--line)' }}>
               {filteredTransactions.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">
-                    <Coins className="w-8 h-8 mx-auto mb-2 opacity-40 text-indigo-500" />
+                  <td colSpan={8} className="px-4 py-12 text-center" style={{ color: 'var(--mut)' }}>
+                    <Coins className="w-8 h-8 mx-auto mb-2 opacity-40" style={{ color: 'var(--ac)' }} />
                     <p className="font-medium">{t('finance.no_transactions')}</p>
                   </td>
                 </tr>
               ) : (
                 filteredTransactions.map((transaction, idx) => (
-                  <tr key={transaction.id} className="hover:bg-indigo-500/5 transition-all animate-slideIn" style={{ animationDelay: `${500 + idx * 30}ms` }}>
-                    <td className="px-4 py-3 font-mono text-muted-foreground tabular-nums">
+                  <tr key={transaction.id} className="transition-all" style={{ borderBottom: '1px solid var(--line)' }}>
+                    <td className="px-4 py-3 font-mono tabular-nums" style={{ color: 'var(--mut)' }}>
                       {transaction.date}
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold ${
-                          transaction.type === 'income'
-                            ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                            : 'bg-red-500/10 text-red-500 border border-red-500/20'
-                        }`}
+                        className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold"
+                        style={{
+                          background: transaction.type === 'income' ? 'var(--acs)' : 'rgba(201, 91, 124, 0.13)',
+                          color: transaction.type === 'income' ? 'var(--ac)' : 'var(--clay)',
+                        }}
                       >
                         {transaction.type === 'income' ? t('finance.income_label') : t('finance.expense_label')}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-medium text-foreground">
+                    <td className="px-4 py-3 font-medium" style={{ color: 'var(--ink)' }}>
                       {[...categories.income, ...categories.expense].find((c) => c.value === transaction.category)?.label || transaction.category}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">{transaction.counterpartyName || '-'}</td>
-                    <td className="px-4 py-3 text-muted-foreground capitalize">{transaction.paymentMethod || '-'}</td>
-                    <td className="px-4 py-3 text-muted-foreground font-mono">{transaction.reference || '-'}</td>
-                    <td
-                      className={`px-4 py-3 text-end font-bold tabular-nums ${
-                        transaction.type === 'income' ? 'text-emerald-500' : 'text-red-500'
-                      }`}
-                    >
+                    <td className="px-4 py-3" style={{ color: 'var(--mut)' }}>{transaction.counterpartyName || '-'}</td>
+                    <td className="px-4 py-3 capitalize" style={{ color: 'var(--mut)' }}>{transaction.paymentMethod || '-'}</td>
+                    <td className="px-4 py-3 font-mono" style={{ color: 'var(--mut)' }}>{transaction.reference || '-'}</td>
+                    <td className="px-4 py-3 text-end font-bold tabular-nums" style={{ color: transaction.type === 'income' ? 'var(--ac)' : 'var(--clay)' }}>
                       {transaction.type === 'income' ? '+' : '-'}
                       {transaction.amount?.toLocaleString()} {t('common.currency')}
                     </td>
@@ -347,14 +404,16 @@ export const FinanceView: React.FC = () => {
                       <div className="flex items-center justify-center space-x-1 rtl:space-x-reverse">
                         <button
                           onClick={() => handleEdit(transaction)}
-                          className="p-1 text-muted-foreground hover:text-indigo-500 transition-colors cursor-pointer hover:scale-110"
+                          className="p-1 transition-colors cursor-pointer hover:scale-110"
+                          style={{ color: 'var(--mut)' }}
                           title={t('finance.edit_title')}
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDelete(transaction.id)}
-                          className="p-1 text-muted-foreground hover:text-red-500 transition-colors cursor-pointer hover:scale-110"
+                          className="p-1 transition-colors cursor-pointer hover:scale-110"
+                          style={{ color: 'var(--mut)' }}
                           title={t('finance.delete_title')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -371,11 +430,21 @@ export const FinanceView: React.FC = () => {
 
       {/* Transaction Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="text-sm font-bold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-                <Coins className="w-4 h-4 text-primary" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)' }}>
+          <div 
+            className="w-full max-w-md overflow-hidden transition-all duration-200"
+            style={{
+              background: 'var(--s1)',
+              border: '1px solid var(--line)',
+              borderRadius: '1.125rem',
+              boxShadow: 'var(--sh)',
+            }}
+          >
+            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--line)' }}>
+              <h3 className="text-sm font-bold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+                <span style={{ color: 'var(--ac)' }}>
+                  <Coins className="w-4 h-4" />
+                </span>
                 <span>{editingTransaction ? t('finance.edit_transaction') : t('finance.new_transaction')}</span>
               </h3>
               <button
@@ -383,7 +452,8 @@ export const FinanceView: React.FC = () => {
                   setIsModalOpen(false);
                   resetForm();
                 }}
-                className="p-1 rounded-md text-muted-foreground hover:bg-accent"
+                className="p-1 rounded-md transition-colors"
+                style={{ color: 'var(--mut)' }}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -391,25 +461,32 @@ export const FinanceView: React.FC = () => {
 
             <form onSubmit={editingTransaction ? handleUpdate : handleCreate} className="p-4 space-y-4">
               {formError && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-                  <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-red-500">{formError}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'rgba(239, 68, 68, 0.13)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <X className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#EF4444' }} />
+                  <p className="text-xs" style={{ color: '#EF4444' }}>{formError}</p>
                 </div>
               )}
 
               {formSuccess && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-emerald-500">{t('finance.transaction_success')}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'var(--acs)', border: '1px solid var(--acs)' }}>
+                  <Check className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--ac)' }} />
+                  <p className="text-xs" style={{ color: 'var(--ac)' }}>{t('finance.transaction_success')}</p>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('finance.type_label')}
                   </label>
                   <select
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as 'income' | 'expense' })}
                   >
@@ -419,7 +496,7 @@ export const FinanceView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('finance.amount_label', { currency: t('common.currency') })}
                   </label>
                   <input
@@ -427,7 +504,14 @@ export const FinanceView: React.FC = () => {
                     step="1"
                     min="0"
                     required
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary tabular-nums font-bold"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all tabular-nums font-bold"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={formData.amount}
                     onChange={(e) =>
                       setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })
@@ -437,11 +521,18 @@ export const FinanceView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('finance.category_label')}
                 </label>
                 <select
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 >
@@ -461,24 +552,38 @@ export const FinanceView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('finance.date_label')}
                   </label>
                   <input
                     type="date"
                     required
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('finance.payment_label')}
                   </label>
                   <select
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={formData.paymentMethod}
                     onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
                   >
@@ -491,63 +596,94 @@ export const FinanceView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('finance.counterparty_label')}
                 </label>
                 <input
                   type="text"
                   placeholder={t('finance.counterparty_placeholder')}
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={formData.counterpartyName}
                   onChange={(e) => setFormData({ ...formData, counterpartyName: e.target.value })}
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('finance.reference_label')}
                 </label>
                 <input
                   type="text"
                   placeholder={t('finance.reference_placeholder')}
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary font-mono"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all font-mono"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={formData.reference}
                   onChange={(e) => setFormData({ ...formData, reference: e.target.value })}
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('finance.notes_label')}
                 </label>
                 <textarea
                   rows={2}
                   placeholder={t('finance.notes_placeholder')}
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all resize-none"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2 border-t border-border">
+              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2" style={{ borderTop: '1px solid var(--line)' }}>
                 <button
                   type="button"
                   onClick={() => {
                     setIsModalOpen(false);
                     resetForm();
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-accent cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
+                  style={{
+                    border: '1px solid var(--line)',
+                    color: 'var(--mut)',
+                    background: 'var(--s1)',
+                  }}
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={formLoading}
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2 rounded-xl text-xs font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                    color: 'var(--btx)',
+                    boxShadow: '0 6px 18px -6px var(--ac)',
+                  }}
                 >
                   {formLoading ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor: 'rgba(255, 255, 255, 0.3)', borderTopColor: '#fff' }} />
                       <span>{t('common.saving')}</span>
                     </>
                   ) : (
