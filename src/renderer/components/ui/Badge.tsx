@@ -2,7 +2,7 @@ import React from 'react';
 
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'default' | 'success' | 'warning' | 'danger' | 'info';
+  variant?: 'default' | 'success' | 'warning' | 'danger' | 'info' | 'male' | 'female';
   className?: string;
 }
 
@@ -12,15 +12,20 @@ export const Badge: React.FC<BadgeProps> = ({
   className = '' 
 }) => {
   const variantStyles = {
-    default: 'bg-muted text-muted-foreground',
-    success: 'bg-success/10 text-success border border-success/20',
-    warning: 'bg-warning/10 text-warning border border-warning/20',
-    danger: 'bg-destructive/10 text-destructive border border-destructive/20',
-    info: 'bg-info/10 text-info border border-info/20',
+    default: { background: 'var(--s2)', color: 'var(--mut)' },
+    success: { background: 'var(--acs)', color: 'var(--ac)' },
+    warning: { background: 'rgba(192, 86, 43, 0.13)', color: 'var(--clay)' },
+    danger: { background: 'rgba(239, 68, 68, 0.13)', color: '#EF4444' },
+    info: { background: 'var(--acs)', color: 'var(--ac)' },
+    male: { background: 'rgba(108, 155, 239, 0.18)', color: 'var(--pm)' },
+    female: { background: 'rgba(229, 138, 166, 0.2)', color: 'var(--pf)' },
   };
   
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${variantStyles[variant]} ${className}`}>
+    <span 
+      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${className}`}
+      style={variantStyles[variant]}
+    >
       {children}
     </span>
   );

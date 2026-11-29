@@ -7,7 +7,17 @@ interface CardProps {
 
 export const Card: React.FC<CardProps> = ({ children, className = '' }) => {
   return (
-    <div className={`bg-card border border-border rounded-xl shadow-sm ${className}`}>
+    <div 
+      className={`transition-all duration-200 ${className}`}
+      style={{
+        background: 'var(--s1)',
+        border: '1px solid var(--line)',
+        borderRadius: '1.125rem',
+        padding: '1.25rem',
+        boxShadow: 'var(--sh)',
+        backdropFilter: 'blur(10px) saturate(150%)',
+      }}
+    >
       {children}
     </div>
   );
@@ -15,7 +25,7 @@ export const Card: React.FC<CardProps> = ({ children, className = '' }) => {
 
 export const CardHeader: React.FC<CardProps> = ({ children, className = '' }) => {
   return (
-    <div className={`p-6 border-b border-border ${className}`}>
+    <div className={className} style={{ marginBottom: '0.875rem' }}>
       {children}
     </div>
   );
@@ -23,7 +33,7 @@ export const CardHeader: React.FC<CardProps> = ({ children, className = '' }) =>
 
 export const CardContent: React.FC<CardProps> = ({ children, className = '' }) => {
   return (
-    <div className={`p-6 ${className}`}>
+    <div className={className}>
       {children}
     </div>
   );
@@ -31,7 +41,7 @@ export const CardContent: React.FC<CardProps> = ({ children, className = '' }) =
 
 export const CardFooter: React.FC<CardProps> = ({ children, className = '' }) => {
   return (
-    <div className={`p-6 border-t border-border ${className}`}>
+    <div className={className} style={{ marginTop: '0.875rem', paddingTop: '0.875rem', borderTop: '1px solid var(--line)' }}>
       {children}
     </div>
   );

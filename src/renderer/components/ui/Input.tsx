@@ -9,17 +9,24 @@ export const Input: React.FC<InputProps> = ({ label, error, className = '', ...p
   return (
     <div className="space-y-1">
       {label && (
-        <label className="block text-xs font-semibold text-muted-foreground uppercase">
+        <label className="block text-xs font-semibold uppercase" style={{ color: 'var(--mut)' }}>
           {label}
         </label>
       )}
       <input
-        className={`w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all ${
-          error ? 'border-destructive ring-destructive' : ''
+        className={`w-full text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] focus-visible:ring-offset-2 transition-all ${
+          error ? '' : ''
         } ${className}`}
+        style={{
+          background: 'var(--s1)',
+          border: '1px solid var(--line)',
+          borderRadius: '0.75rem',
+          padding: '0.5625rem 0.8125rem',
+          color: 'var(--ink)',
+        }}
         {...props}
       />
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-xs" style={{ color: 'var(--clay)' }}>{error}</p>}
     </div>
   );
 };
@@ -33,17 +40,24 @@ export const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement
   return (
     <div className="space-y-1">
       {label && (
-        <label className="block text-xs font-semibold text-muted-foreground uppercase">
+        <label className="block text-xs font-semibold uppercase" style={{ color: 'var(--mut)' }}>
           {label}
         </label>
       )}
       <textarea
-        className={`w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none ${
-          error ? 'border-destructive ring-destructive' : ''
+        className={`w-full text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] focus-visible:ring-offset-2 transition-all resize-none ${
+          error ? '' : ''
         } ${className}`}
+        style={{
+          background: 'var(--s1)',
+          border: '1px solid var(--line)',
+          borderRadius: '0.75rem',
+          padding: '0.5625rem 0.8125rem',
+          color: 'var(--ink)',
+        }}
         {...props}
       />
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-xs" style={{ color: 'var(--clay)' }}>{error}</p>}
     </div>
   );
 };
