@@ -144,7 +144,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
           {filteredNav.length === 0 && filteredActions.length === 0 && (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              Aucun résultat pour "{search}"
+              {t('common.no_results_for', { search })}
             </div>
           )}
         </div>

@@ -1,147 +1,184 @@
 import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
-import { sql } from 'drizzle-orm';
 
-// --- GROUPES ET PARCS ---
-export const animalGroups = sqliteTable('animal_groups', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  name: text('name').notNull(),
-  type: text('type').notNull().default('barn'), // 'barn', 'pasture', 'lambing_pen', 'quarantine', 'fattening'
-  capacity: integer('capacity').default(0),
-  notes: text('notes'),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
-});
-
-// --- CHEPTEL (ANIMAUX) ---
 export const animals = sqliteTable('animals', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  tagNumber: text('tag_number').notNull().unique(), // Numéro de boucle officielle (ONSSA / Ferme)
-  visualId: text('visual_id'), // Numéro visuel / Collier
+  userId: text('user_id').notNull(),
+  tagNumber: text('tag_number').notNull(),
+  visualId: text('visual_id'),
   name: text('name'),
-  breed: text('breed').notNull().default('Sardi'),
-  sex: text('sex').notNull(), // 'M' ou 'F'
+  breed: text('breed').notNull(),
+  sex: text('sex').notNull(), // 'M' | 'F'
   birthDate: text('birth_date'),
-  acquisitionType: text('acquisition_type').notNull().default('born_on_farm'), // 'born_on_farm', 'purchased', 'gift'
-  status: text('status').notNull().default('active'), // 'active', 'sold', 'culled', 'dead', 'quarantine'
-  motherId: integer('mother_id').references((): any => animals.id),
-  fatherId: integer('father_id').references((): any => animals.id),
-  groupId: integer('group_id').references(() => animalGroups.id),
-  currentWeight: real('current_weight').default(0),
+  acquisitionType: text('acquisition_type').notNull(),
+  purchasePrice: real('purchase_price'),
+  purchaseDate: text('purchase_date'),
+  soukName: text('souk_name'),
+  sellerName: text('seller_name'),
+  status: text('status').notNull(),
+  motherId: integer('mother_id'),
+  fatherId: integer('father_id'),
+  groupId: integer('group_id'),
+  currentWeight: real('current_weight'),
   photoUrl: text('photo_url'),
   notes: text('notes'),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
-  updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
 });
 
-// --- SUIVI DU POIDS ---
 export const weights = sqliteTable('weights', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  animalId: integer('animal_id').notNull().references(() => animals.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull(),
+  animalId: integer('animal_id').notNull(),
   weight: real('weight').notNull(),
   date: text('date').notNull(),
   notes: text('notes'),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  createdAt: text('created_at').notNull(),
 });
 
-// --- REPRODUCTION & SAILLIES ---
 export const breedings = sqliteTable('breedings', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  ramId: integer('ram_id').notNull().references(() => animals.id),
-  eweId: integer('ewe_id').notNull().references(() => animals.id),
+  userId: text('user_id').notNull(),
+  ramId: integer('ram_id').notNull(),
+  eweId: integer('ewe_id').notNull(),
   breedingDate: text('breeding_date').notNull(),
-  type: text('type').notNull().default('natural'), // 'natural', 'controlled', 'insemination'
+  type: text('type').notNull(),
   notes: text('notes'),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
 });
 
-// --- GESTATIONS ---
 export const gestations = sqliteTable('gestations', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  eweId: integer('ewe_id').notNull().references(() => animals.id),
-  breedingId: integer('breeding_id').references(() => breedings.id),
+  userId: text('user_id').notNull(),
+  eweId: integer('ewe_id').notNull(),
+  breedingId: integer('breeding_id'),
   confirmationDate: text('confirmation_date').notNull(),
-  expectedDueDate: text('expected_due_date').notNull(), // 150 jours environ pour la brebis
-  status: text('status').notNull().default('confirmed'), // 'confirmed', 'completed', 'aborted', 'false_alarm'
+  expectedDueDate: text('expected_due_date').notNull(),
+  status: text('status').notNull(),
   notes: text('notes'),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
 });
 
-// --- MISES BAS & NAISSANCES ---
 export const births = sqliteTable('births', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  gestationId: integer('gestation_id').references(() => gestations.id),
-  eweId: integer('ewe_id').notNull().references(() => animals.id),
-  ramId: integer('ram_id').references(() => animals.id),
+  userId: text('user_id').notNull(),
+  gestationId: integer('gestation_id'),
+  eweId: integer('ewe_id').notNull(),
+  ramId: integer('ram_id'),
   birthDate: text('birth_date').notNull(),
-  totalLambs: integer('total_lambs').notNull().default(1),
-  liveLambs: integer('live_lambs').notNull().default(1),
-  stillbornLambs: integer('stillborn_lambs').notNull().default(0),
-  deliveryType: text('delivery_type').notNull().default('normal'), // 'normal', 'assisted', 'cesarean'
+  totalLambs: integer('total_lambs').notNull(),
+  liveLambs: integer('live_lambs').notNull(),
+  stillbornLambs: integer('stillborn_lambs').notNull(),
+  deliveryType: text('delivery_type').notNull(),
   notes: text('notes'),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  createdAt: text('created_at').notNull(),
 });
 
-// --- SANTÉ & TRAITEMENTS ---
 export const healthTreatments = sqliteTable('health_treatments', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  animalId: integer('animal_id').notNull().references(() => animals.id, { onDelete: 'cascade' }),
-  treatmentType: text('treatment_type').notNull(), // 'vaccination', 'deworming', 'antibiotic', 'surgery', 'hoof_trimming', 'other'
+  userId: text('user_id').notNull(),
+  animalId: integer('animal_id').notNull(),
+  treatmentType: text('treatment_type').notNull(),
   medicationName: text('medication_name').notNull(),
   dosage: text('dosage'),
   administeredDate: text('administered_date').notNull(),
-  withdrawalDays: integer('withdrawal_days').default(0), // Délai d'attente (viande)
+  withdrawalDays: integer('withdrawal_days').notNull(),
   vetName: text('vet_name'),
-  cost: real('cost').default(0),
+  cost: real('cost'),
   notes: text('notes'),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  createdAt: text('created_at').notNull(),
 });
 
-// --- INVENTAIRE DES MÉDICAMENTS ---
+export const healthCampaigns = sqliteTable('health_campaigns', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: text('user_id').notNull(),
+  name: text('name').notNull(),
+  dosage: text('dosage').notNull(),
+  dateAdministered: text('date_administered').notNull(),
+  rappelDate: text('rappel_date'),
+  withdrawalDays: integer('withdrawal_days').notNull(),
+  notes: text('notes'),
+  treatedAnimalIds: text('treated_animal_ids').notNull(), // JSON string
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+});
+
 export const medications = sqliteTable('medications', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: text('user_id').notNull(),
   name: text('name').notNull(),
   batchNumber: text('batch_number'),
   expiryDate: text('expiry_date'),
-  quantity: real('quantity').notNull().default(0),
-  unit: text('unit').notNull().default('flacon'), // 'ml', 'flacon', 'dose', 'sachet'
-  reorderLevel: real('reorder_level').default(1),
-  costPerUnit: real('cost_per_unit').default(0),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  quantity: real('quantity').notNull(),
+  unit: text('unit').notNull(),
+  reorderLevel: real('reorder_level').notNull(),
+  costPerUnit: real('cost_per_unit'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
 });
 
-// --- INVENTAIRE DES ALIMENTS (FOURRAGE, ALIMENTS COMPOSÉS) ---
 export const feedInventory = sqliteTable('feed_inventory', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  name: text('name').notNull(), // 'Orge', 'Foin de luzerne', 'Paille', 'Son', 'Aliment concentré'
-  quantityKg: real('quantity_kg').notNull().default(0),
-  unitCostPerKg: real('unit_cost_per_kg').default(0),
-  minThresholdKg: real('min_threshold_kg').default(100),
+  userId: text('user_id').notNull(),
+  name: text('name').notNull(),
+  type: text('type').notNull(),
+  quantityKg: real('quantity_kg').notNull(),
+  unitCostPerKg: real('unit_cost_per_kg').notNull(),
+  minThresholdKg: real('min_threshold_kg').notNull(),
   lastRestocked: text('last_restocked'),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
 });
 
-// --- TRANSACTIONS FINANCIÈRES ---
 export const transactions = sqliteTable('transactions', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  type: text('type').notNull(), // 'income', 'expense'
-  category: text('category').notNull(), // 'animal_sale', 'wool_sale', 'feed_purchase', 'medication', 'equipment', 'labor', 'vet', 'other'
+  userId: text('user_id').notNull(),
+  type: text('type').notNull(), // 'income' | 'expense'
+  category: text('category').notNull(),
   amount: real('amount').notNull(),
   date: text('date').notNull(),
-  animalId: integer('animal_id').references(() => animals.id),
-  counterpartyName: text('counterparty_name'), // Client ou Fournisseur
-  paymentMethod: text('payment_method').default('cash'), // 'cash', 'check', 'transfer'
+  animalId: integer('animal_id'),
+  counterpartyName: text('counterparty_name'),
+  paymentMethod: text('payment_method').notNull(),
   notes: text('notes'),
-  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
 });
 
-// --- PARAMÈTRES DE LA FERME ---
 export const farmSettings = sqliteTable('farm_settings', {
-  id: integer('id').primaryKey().default(1),
-  farmName: text('farm_name').notNull().default('Élevage Ovin Sardi'),
-  ownerName: text('owner_name').notNull().default('Éleveur'),
-  location: text('location').default('Settat / Chaouia, Maroc'),
-  phone: text('phone').default(''),
-  registrationNumber: text('registration_number').default(''),
-  language: text('language').default('fr'),
-  theme: text('theme').default('light'),
-  updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: text('user_id').notNull(),
+  farmName: text('farm_name').notNull(),
+  ownerName: text('owner_name').notNull(),
+  location: text('location').notNull(),
+  phone: text('phone').notNull(),
+  registrationNumber: text('registration_number').notNull(),
+  language: text('language').notNull(),
+  theme: text('theme').notNull(),
+  telegramBotToken: text('telegram_bot_token'),
+  telegramChatId: text('telegram_chat_id'),
+  telegramNotificationsEnabled: integer('telegram_notifications_enabled', { mode: 'boolean' }).notNull(),
+  telegramDailySummaryTime: text('telegram_daily_summary_time').notNull(),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
 });
+
+// Mapping functions: camelCase (frontend) <-> snake_case (database)
+export function camelToSnake<T extends Record<string, any>>(obj: T): Record<string, any> {
+  const result: Record<string, any> = {};
+  for (const key in obj) {
+    const snakeKey = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+    result[snakeKey] = obj[key];
+  }
+  return result;
+}
+
+export function snakeToCamel<T extends Record<string, any>>(obj: T): Record<string, any> {
+  const result: Record<string, any> = {};
+  for (const key in obj) {
+    const camelKey = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+    result[camelKey] = obj[key];
+  }
+  return result;
+}

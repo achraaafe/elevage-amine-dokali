@@ -12,8 +12,8 @@ export const api = {
   deleteAnimal: (id: number) => ipcRenderer.invoke('animals:delete', id),
 
   // --- WEIGHTS ---
-  recordWeight: (data: any) => ipcRenderer.invoke('weights:record', data),
-  getWeights: (animalId: number) => ipcRenderer.invoke('weights:getByAnimal', animalId),
+  recordWeight: (data: any) => ipcRenderer.invoke('weights:record'),
+  getWeights: (animalId?: number) => animalId ? ipcRenderer.invoke('weights:getByAnimal', animalId) : ipcRenderer.invoke('weights:getAll'),
 
   // --- BREEDING & GESTATION ---
   getBreedings: () => ipcRenderer.invoke('breeding:getAll'),
@@ -26,10 +26,14 @@ export const api = {
   // --- HEALTH ---
   getTreatments: (animalId?: number) => ipcRenderer.invoke('health:getTreatments', animalId),
   createTreatment: (data: any) => ipcRenderer.invoke('health:createTreatment', data),
+  getCampaigns: () => ipcRenderer.invoke('health:getCampaigns'),
+  createCampaign: (data: any) => ipcRenderer.invoke('health:createCampaign', data),
 
   // --- FEED & INVENTORY ---
   getFeedInventory: () => ipcRenderer.invoke('feed:getAll'),
+  createFeedItem: (data: any) => ipcRenderer.invoke('feed:create', data),
   updateFeedInventory: (id: number, data: any) => ipcRenderer.invoke('feed:update', id, data),
+  deleteFeedItem: (id: number) => ipcRenderer.invoke('feed:delete', id),
 
   // --- FINANCE ---
   getTransactions: (filter?: any) => ipcRenderer.invoke('finance:getTransactions', filter),

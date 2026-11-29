@@ -3,16 +3,8 @@ import path from 'path';
 import fs from 'fs';
 import { initDatabase, createBackup } from '../database/db';
 import {
-  animals,
-  animalGroups,
-  weights,
-  breedings,
-  gestations,
-  births,
-  healthTreatments,
-  feedInventory,
-  transactions,
-  farmSettings,
+  animals, weights, breedings, gestations, births, healthTreatments, healthCampaigns, medications, feedInventory, transactions, farmSettings,
+  camelToSnake, snakeToCamel
 } from '../database/schema';
 import { eq, desc, sql } from 'drizzle-orm';
 
@@ -125,7 +117,8 @@ function registerIpcHandlers() {
     try {
       let query = db.select().from(animals).orderBy(desc(animals.createdAt));
       const res = await query;
-      return { success: true, data: res };
+      const camelData = res.map((item: any) => snakeToCamel(item));
+      return { success: true, data: camelData };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -142,17 +135,41 @@ function registerIpcHandlers() {
 
   ipcMain.handle('animals:create', async (_event, data) => {
     try {
-      const res = await db.insert(animals).values(data).returning();
-      return { success: true, data: res[0] };
+      console.log('[animals:create] Received data:', data);
+      const dbData = camelToSnake(data);
+      const res = await db.insert(animals).values(dbData).returning();
+      const camelResult = snakeToCamel(res[0]);
+
+      // Auto-record purchase expense in transactions if purchasePrice > 0
+      if (data.purchasePrice && Number(data.purchasePrice) > 0) {
+        try {
+          await db.insert(transactions).values({
+            type: 'expense',
+            category: 'animal_purchase',
+            amount: Number(data.purchasePrice),
+            date: data.purchaseDate || new Date().toISOString().slice(0, 10),
+            animalId: camelResult.id,
+            counterpartyName: data.sellerName || data.soukName || 'Souk',
+            notes: `Achat ovin ${camelResult.tagNumber} (${data.soukName ? 'Souk: ' + data.soukName : 'Achat direct'})`,
+          });
+        } catch (txErr) {
+          console.error('[animals:create] Failed to record purchase expense transaction:', txErr);
+        }
+      }
+
+      return { success: true, data: camelResult };
     } catch (error: any) {
+      console.error('[animals:create] Failed:', error, error?.name, error?.message);
       return { success: false, error: error.message };
     }
   });
 
   ipcMain.handle('animals:update', async (_event, id: number, data) => {
     try {
-      const res = await db.update(animals).set(data).where(eq(animals.id, id)).returning();
-      return { success: true, data: res[0] };
+      const dbData = camelToSnake(data);
+      const res = await db.update(animals).set(dbData).where(eq(animals.id, id)).returning();
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -170,10 +187,24 @@ function registerIpcHandlers() {
   // --- WEIGHTS ---
   ipcMain.handle('weights:record', async (_event, data) => {
     try {
-      const res = await db.insert(weights).values(data).returning();
+      console.log('[weights:record] Received data:', data);
+      const dbData = camelToSnake(data);
+      const res = await db.insert(weights).values(dbData).returning();
       // Also update current_weight on the animal
-      await db.update(animals).set({ currentWeight: data.weight }).where(eq(animals.id, data.animalId));
-      return { success: true, data: res[0] };
+      await db.update(animals).set({ current_weight: data.weight }).where(eq(animals.id, data.animalId));
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
+    } catch (error: any) {
+      console.error('[weights:record] Failed:', error, error?.name, error?.message);
+      return { success: false, error: error.message };
+    }
+  });
+
+  ipcMain.handle('weights:getAll', async () => {
+    try {
+      const res = await db.select().from(weights).orderBy(desc(weights.date));
+      const camelData = res.map((item: any) => snakeToCamel(item));
+      return { success: true, data: camelData };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -182,7 +213,8 @@ function registerIpcHandlers() {
   ipcMain.handle('weights:getByAnimal', async (_event, animalId: number) => {
     try {
       const res = await db.select().from(weights).where(eq(weights.animalId, animalId)).orderBy(weights.date);
-      return { success: true, data: res };
+      const camelData = res.map((item: any) => snakeToCamel(item));
+      return { success: true, data: camelData };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -192,7 +224,8 @@ function registerIpcHandlers() {
   ipcMain.handle('breeding:getAll', async () => {
     try {
       const res = await db.select().from(breedings).orderBy(desc(breedings.breedingDate));
-      return { success: true, data: res };
+      const camelData = res.map((item: any) => snakeToCamel(item));
+      return { success: true, data: camelData };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -200,9 +233,13 @@ function registerIpcHandlers() {
 
   ipcMain.handle('breeding:create', async (_event, data) => {
     try {
-      const res = await db.insert(breedings).values(data).returning();
-      return { success: true, data: res[0] };
+      console.log('[breeding:create] Received data:', data);
+      const dbData = camelToSnake(data);
+      const res = await db.insert(breedings).values(dbData).returning();
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
     } catch (error: any) {
+      console.error('[breeding:create] Failed:', error, error?.name, error?.message);
       return { success: false, error: error.message };
     }
   });
@@ -210,7 +247,8 @@ function registerIpcHandlers() {
   ipcMain.handle('gestations:getAll', async () => {
     try {
       const res = await db.select().from(gestations).orderBy(desc(gestations.expectedDueDate));
-      return { success: true, data: res };
+      const camelData = res.map((item: any) => snakeToCamel(item));
+      return { success: true, data: camelData };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -218,9 +256,13 @@ function registerIpcHandlers() {
 
   ipcMain.handle('gestations:create', async (_event, data) => {
     try {
-      const res = await db.insert(gestations).values(data).returning();
-      return { success: true, data: res[0] };
+      console.log('[gestations:create] Received data:', data);
+      const dbData = camelToSnake(data);
+      const res = await db.insert(gestations).values(dbData).returning();
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
     } catch (error: any) {
+      console.error('[gestations:create] Failed:', error, error?.name, error?.message);
       return { success: false, error: error.message };
     }
   });
@@ -228,7 +270,8 @@ function registerIpcHandlers() {
   ipcMain.handle('births:getAll', async () => {
     try {
       const res = await db.select().from(births).orderBy(desc(births.birthDate));
-      return { success: true, data: res };
+      const camelData = res.map((item: any) => snakeToCamel(item));
+      return { success: true, data: camelData };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -236,13 +279,17 @@ function registerIpcHandlers() {
 
   ipcMain.handle('births:create', async (_event, data) => {
     try {
-      const res = await db.insert(births).values(data).returning();
+      console.log('[births:create] Received data:', data);
+      const dbData = camelToSnake(data);
+      const res = await db.insert(births).values(dbData).returning();
       // If linked to a gestation, mark gestation as completed
       if (data.gestationId) {
         await db.update(gestations).set({ status: 'completed' }).where(eq(gestations.id, data.gestationId));
       }
-      return { success: true, data: res[0] };
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
     } catch (error: any) {
+      console.error('[births:create] Failed:', error, error?.name, error?.message);
       return { success: false, error: error.message };
     }
   });
@@ -250,13 +297,15 @@ function registerIpcHandlers() {
   // --- HEALTH & TREATMENTS ---
   ipcMain.handle('health:getTreatments', async (_event, animalId?: number) => {
     try {
-      let res;
       if (animalId) {
-        res = await db.select().from(healthTreatments).where(eq(healthTreatments.animalId, animalId)).orderBy(desc(healthTreatments.administeredDate));
+        const res = await db.select().from(healthTreatments).where(eq(healthTreatments.animalId, animalId)).orderBy(desc(healthTreatments.administeredDate));
+        const camelData = res.map((item: any) => snakeToCamel(item));
+        return { success: true, data: camelData };
       } else {
-        res = await db.select().from(healthTreatments).orderBy(desc(healthTreatments.administeredDate));
+        const res = await db.select().from(healthTreatments).orderBy(desc(healthTreatments.administeredDate));
+        const camelData = res.map((item: any) => snakeToCamel(item));
+        return { success: true, data: camelData };
       }
-      return { success: true, data: res };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -264,7 +313,9 @@ function registerIpcHandlers() {
 
   ipcMain.handle('health:createTreatment', async (_event, data) => {
     try {
-      const res = await db.insert(healthTreatments).values(data).returning();
+      console.log('[health:createTreatment] Received data:', data);
+      const dbData = camelToSnake(data);
+      const res = await db.insert(healthTreatments).values(dbData).returning();
       // If cost > 0, optionally record an expense transaction automatically
       if (data.cost && data.cost > 0) {
         await db.insert(transactions).values({
@@ -276,8 +327,10 @@ function registerIpcHandlers() {
           notes: `Traitement: ${data.medicationName} (${data.treatmentType})`,
         });
       }
-      return { success: true, data: res[0] };
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
     } catch (error: any) {
+      console.error('[health:createTreatment] Failed:', error, error?.name, error?.message);
       return { success: false, error: error.message };
     }
   });
@@ -286,16 +339,46 @@ function registerIpcHandlers() {
   ipcMain.handle('feed:getAll', async () => {
     try {
       const res = await db.select().from(feedInventory);
-      return { success: true, data: res };
+      // Convert snake_case to camelCase for frontend
+      const camelData = res.map((item: any) => snakeToCamel(item));
+      return { success: true, data: camelData };
     } catch (error: any) {
+      return { success: false, error: error.message };
+    }
+  });
+
+  ipcMain.handle('feed:create', async (_event, data) => {
+    try {
+      console.log('[feed:create] Received data:', data);
+      // Convert camelCase to snake_case for database
+      const dbData = camelToSnake(data);
+      console.log('[feed:create] Converted to snake_case:', dbData);
+      const res = await db.insert(feedInventory).values(dbData).returning();
+      console.log('[feed:create] Insert result:', res);
+      // Convert back to camelCase for frontend
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
+    } catch (error: any) {
+      console.error('[feed:create] Failed:', error, error?.name, error?.message, error?.code);
       return { success: false, error: error.message };
     }
   });
 
   ipcMain.handle('feed:update', async (_event, id: number, data) => {
     try {
-      const res = await db.update(feedInventory).set(data).where(eq(feedInventory.id, id)).returning();
-      return { success: true, data: res[0] };
+      const dbData = camelToSnake(data);
+      const res = await db.update(feedInventory).set(dbData).where(eq(feedInventory.id, id)).returning();
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
+    } catch (error: any) {
+      return { success: false, error: error.message };
+    }
+  });
+
+  ipcMain.handle('feed:delete', async (_event, id: number) => {
+    try {
+      await db.delete(feedInventory).where(eq(feedInventory.id, id));
+      return { success: true };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -305,7 +388,8 @@ function registerIpcHandlers() {
   ipcMain.handle('finance:getTransactions', async () => {
     try {
       const res = await db.select().from(transactions).orderBy(desc(transactions.date));
-      return { success: true, data: res };
+      const camelData = res.map((item: any) => snakeToCamel(item));
+      return { success: true, data: camelData };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -313,9 +397,13 @@ function registerIpcHandlers() {
 
   ipcMain.handle('finance:createTransaction', async (_event, data) => {
     try {
-      const res = await db.insert(transactions).values(data).returning();
-      return { success: true, data: res[0] };
+      console.log('[finance:createTransaction] Received data:', data);
+      const dbData = camelToSnake(data);
+      const res = await db.insert(transactions).values(dbData).returning();
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
     } catch (error: any) {
+      console.error('[finance:createTransaction] Failed:', error, error?.name, error?.message);
       return { success: false, error: error.message };
     }
   });
@@ -324,7 +412,11 @@ function registerIpcHandlers() {
   ipcMain.handle('settings:get', async () => {
     try {
       const res = await db.select().from(farmSettings).where(eq(farmSettings.id, 1));
-      return { success: true, data: res[0] };
+      if (res[0]) {
+        const camelResult = snakeToCamel(res[0]);
+        return { success: true, data: camelResult };
+      }
+      return { success: true, data: null };
     } catch (error: any) {
       return { success: false, error: error.message };
     }
@@ -332,8 +424,10 @@ function registerIpcHandlers() {
 
   ipcMain.handle('settings:update', async (_event, data) => {
     try {
-      const res = await db.update(farmSettings).set(data).where(eq(farmSettings.id, 1)).returning();
-      return { success: true, data: res[0] };
+      const dbData = camelToSnake(data);
+      const res = await db.update(farmSettings).set(dbData).where(eq(farmSettings.id, 1)).returning();
+      const camelResult = snakeToCamel(res[0]);
+      return { success: true, data: camelResult };
     } catch (error: any) {
       return { success: false, error: error.message };
     }

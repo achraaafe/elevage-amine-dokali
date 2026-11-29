@@ -11,14 +11,20 @@ import {
   Filter,
 } from 'lucide-react';
 import { SheepIcon } from '../../components/ui/SheepIcon';
+import { AnimalSelect } from '../../components/AnimalSelect';
+import { useAnimalsStore } from '../../store/useAnimalsStore';
+import { useWeightsStore } from '../../store/useWeightsStore';
 
 export const WeightsView: React.FC = () => {
   const { t } = useTranslation();
-  const [animals, setAnimals] = useState<any[]>([]);
+  const { animals, fetchAnimals, updateAnimalData } = useAnimalsStore();
+  const { weights, fetchWeights, addWeight } = useWeightsStore();
   const [selectedAnimalId, setSelectedAnimalId] = useState<string>('all');
-  const [weightsList, setWeightsList] = useState<any[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [formLoading, setFormLoading] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [formSuccess, setFormSuccess] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -29,56 +35,69 @@ export const WeightsView: React.FC = () => {
   });
 
   useEffect(() => {
+    fetchAnimals();
     loadData();
   }, []);
 
   const loadData = async () => {
     try {
-      if (window.api) {
-        const animalsRes = await window.api.getAnimals();
-        if (animalsRes.success) {
-          setAnimals(animalsRes.data || []);
-        }
-
-        // Fetch weights
-        const weightsRes = await window.api.getWeights(0);
-        if (weightsRes.success) {
-          setWeightsList(weightsRes.data || []);
-        }
-      }
+      setLoading(false);
     } catch (e) {
       console.error(e);
-    } finally {
-      setLoading(false);
     }
   };
 
   const handleRecordWeight = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.animalId || !formData.weight) return;
+    setFormError('');
+    setFormSuccess(false);
+    
+    if (!formData.animalId) {
+      setFormError(t('weights.select_animal'));
+      return;
+    }
+    
+    if (!formData.weight || formData.weight <= 0) {
+      setFormError(t('weights.weight_required'));
+      return;
+    }
+
+    setFormLoading(true);
+    console.log('Enregistrement du poids:', formData);
 
     try {
-      if (window.api) {
-        const res = await window.api.recordWeight({
-          animalId: parseInt(formData.animalId),
-          weight: parseFloat(formData.weight.toString()),
-          date: formData.date,
-          notes: formData.notes,
-        });
+      const success = await addWeight({
+        animalId: formData.animalId,
+        weight: parseFloat(formData.weight.toString()),
+        date: formData.date,
+        notes: formData.notes,
+      });
 
-        if (res.success) {
+      console.log('Réponse addWeight:', success);
+
+      if (success) {
+        // Update the animal's currentWeight in the store
+        await updateAnimalData(formData.animalId, { currentWeight: parseFloat(formData.weight.toString()) });
+        
+        setFormSuccess(true);
+        setTimeout(() => {
           setIsModalOpen(false);
+          setFormSuccess(false);
           setFormData({
             animalId: '',
             weight: 45,
             date: new Date().toISOString().slice(0, 10),
             notes: '',
           });
-          loadData();
-        }
+        }, 1500);
+      } else {
+        setFormError(t('weights.weight_error'));
       }
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      console.error('Erreur lors de l\'enregistrement:', err);
+      setFormError(err.message || t('weights.unknown_error'));
+    } finally {
+      setFormLoading(false);
     }
   };
 
@@ -87,13 +106,13 @@ export const WeightsView: React.FC = () => {
     : animals.filter((a) => a.id.toString() === selectedAnimalId);
 
   // Compute average flock weight
-  const activeAnimalsWithWeight = animals.filter((a) => a.status === 'active' && a.currentWeight > 0);
+  const activeAnimalsWithWeight = animals.filter((a) => a.status === 'active' && (a.currentWeight || 0) > 0);
   const avgWeight = activeAnimalsWithWeight.length > 0
-    ? (activeAnimalsWithWeight.reduce((sum, a) => sum + a.currentWeight, 0) / activeAnimalsWithWeight.length).toFixed(1)
+    ? (activeAnimalsWithWeight.reduce((sum, a) => sum + (a.currentWeight || 0), 0) / activeAnimalsWithWeight.length).toFixed(1)
     : '0';
 
   const heaviestAnimal = activeAnimalsWithWeight.reduce(
-    (max, a) => (a.currentWeight > (max?.currentWeight || 0) ? a : max),
+    (max, a) => ((a.currentWeight || 0) > ((max?.currentWeight || 0)) ? a : max),
     null as any
   );
 
@@ -104,10 +123,10 @@ export const WeightsView: React.FC = () => {
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center space-x-2 rtl:space-x-reverse">
             <Scale className="w-5 h-5 text-primary" />
-            <span>Suivi des Pesées & Croissance (GMQ)</span>
+            <span>{t('weights.title')}</span>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Contrôle de l'engraissement, croissance des agneaux Sardi et suivi du Gain Moyen Quotidien
+            {t('weights.subtitle')}
           </p>
         </div>
 
@@ -116,7 +135,7 @@ export const WeightsView: React.FC = () => {
           className="flex items-center space-x-1.5 rtl:space-x-reverse bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-lg text-xs font-medium transition-colors shadow-xs cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          <span>Enregistrer une pesée</span>
+          <span>{t('weights.add_weight')}</span>
         </button>
       </div>
 
@@ -124,12 +143,12 @@ export const WeightsView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Poids Moyen du Cheptel</p>
+            <p className="text-xs font-medium text-muted-foreground">{t('weights.avg_flock_weight')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
               <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
                 {avgWeight}
               </span>
-              <span className="text-xs text-muted-foreground">kg / tête</span>
+              <span className="text-xs text-muted-foreground">{t('common.kg')} / {t('animals.heads_count')}</span>
             </div>
           </div>
           <div className="p-3 rounded-xl bg-primary/10 text-primary">
@@ -139,7 +158,7 @@ export const WeightsView: React.FC = () => {
 
         <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Plus lourd spécimen</p>
+            <p className="text-xs font-medium text-muted-foreground">{t('weights.heaviest')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
               <span className="text-2xl font-bold tracking-tight text-success tabular-nums">
                 {heaviestAnimal ? heaviestAnimal.currentWeight : 0}
@@ -156,12 +175,12 @@ export const WeightsView: React.FC = () => {
 
         <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Objectif Moyen Aïd</p>
+            <p className="text-xs font-medium text-muted-foreground">{t('weights.aid_target')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
               <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
                 65 - 85
               </span>
-              <span className="text-xs text-muted-foreground">kg (Bélier Sardi)</span>
+              <span className="text-xs text-muted-foreground">{t('common.kg')} ({t('weights.ram_sardi')})</span>
             </div>
           </div>
           <div className="p-3 rounded-xl bg-warning/10 text-warning">
@@ -174,17 +193,17 @@ export const WeightsView: React.FC = () => {
       <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
         <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Derniers poids enregistrés par animal
+            {t('weights.last_weights')}
           </h3>
 
           <div className="flex items-center space-x-2 rtl:space-x-reverse">
-            <label className="text-xs text-muted-foreground">Filtrer par animal :</label>
+            <label className="text-xs text-muted-foreground">{t('weights.filter_animal')}:</label>
             <select
               className="bg-accent/40 border border-border rounded-lg px-2.5 py-1 text-xs focus:outline-hidden"
               value={selectedAnimalId}
               onChange={(e) => setSelectedAnimalId(e.target.value)}
             >
-              <option value="all">Tous les animaux</option>
+              <option value="all">{t('weights.all_animals')}</option>
               {animals.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.tagNumber} {a.name ? `(${a.name})` : ''} - {a.currentWeight}kg
@@ -198,16 +217,16 @@ export const WeightsView: React.FC = () => {
           <table className="w-full text-start text-xs">
             <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium uppercase tracking-wider text-[11px]">
               <tr>
-                <th className="px-4 py-3 text-start">Boucle & Identification</th>
-                <th className="px-4 py-3 text-start">Sexe / Catégorie</th>
-                <th className="px-4 py-3 text-start">Dernier poids mesuré</th>
-                <th className="px-4 py-3 text-start">Évaluation conformation</th>
-                <th className="px-4 py-3 text-end">Action rapide</th>
+                <th className="px-4 py-3 text-start">{t('weights.table_tag')}</th>
+                <th className="px-4 py-3 text-start">{t('weights.table_sex')}</th>
+                <th className="px-4 py-3 text-start">{t('weights.table_last_weight')}</th>
+                <th className="px-4 py-3 text-start">{t('weights.table_evaluation')}</th>
+                <th className="px-4 py-3 text-end">{t('weights.table_quick_action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {filteredAnimals.map((animal) => {
-                const isHeavy = animal.currentWeight >= 70;
+                const isHeavy = (animal.currentWeight || 0) >= 70;
                 return (
                   <tr key={animal.id} className="hover:bg-accent/40 transition-colors">
                     <td className="px-4 py-3 font-semibold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
@@ -280,23 +299,28 @@ export const WeightsView: React.FC = () => {
             </div>
 
             <form onSubmit={handleRecordWeight} className="p-4 space-y-4">
+              {formError && (
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
+                  <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-red-500">{formError}</p>
+                </div>
+              )}
+
+              {formSuccess && (
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                  <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-emerald-500">Poids enregistré avec succès !</p>
+                </div>
+              )}
               <div>
                 <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
                   Sélectionner l'animal *
                 </label>
-                <select
-                  required
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                <AnimalSelect
                   value={formData.animalId}
-                  onChange={(e) => setFormData({ ...formData, animalId: e.target.value })}
-                >
-                  <option value="">-- Choisir un mouton / agneau --</option>
-                  {animals.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.tagNumber} {a.name ? `(${a.name})` : ''} - Actuel: {a.currentWeight}kg
-                    </option>
-                  ))}
-                </select>
+                  onChange={(value) => setFormData({ ...formData, animalId: value })}
+                  placeholder="-- Choisir un mouton / agneau --"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -350,10 +374,20 @@ export const WeightsView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-primary text-primary-foreground px-4 py-1.5 rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors shadow-xs cursor-pointer"
+                  disabled={formLoading}
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
                 >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Enregistrer le poids</span>
+                  {formLoading ? (
+                    <>
+                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>Enregistrement...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Enregistrer le poids</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>

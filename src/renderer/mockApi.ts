@@ -1,204 +1,206 @@
-// Fallback API when accessed via browser (e.g. Chrome/Edge at http://localhost:5173)
+// Web API - uses Supabase when running in web mode
 // When running in Electron, the true SQLite IPC api from preload.ts is used automatically.
 
-const initialAnimals = [
-  {
-    id: 1,
-    tagNumber: '2026-SARDI-001',
-    visualId: 'B-01 (Al-Fahl)',
-    name: 'El-Baraka',
-    sex: 'M',
-    breed: 'Sardi',
-    birthDate: '2023-11-15',
-    acquisitionType: 'born_on_farm',
-    status: 'active',
-    currentWeight: 88.5,
-    notes: 'Bélier reproducteur champion race pure Sardi, lunettes noires bien marquées.',
-    createdAt: '2026-01-01',
-  },
-  {
-    id: 2,
-    tagNumber: '2026-SARDI-002',
-    visualId: 'F-12',
-    name: 'Najma',
-    sex: 'F',
-    breed: 'Sardi',
-    birthDate: '2024-02-10',
-    acquisitionType: 'born_on_farm',
-    status: 'active',
-    currentWeight: 62.0,
-    notes: 'Brebis féconde, excellente conformation.',
-    createdAt: '2026-01-05',
-  },
-  {
-    id: 3,
-    tagNumber: '2026-SARDI-003',
-    visualId: 'F-18',
-    name: 'Mabrouka',
-    sex: 'F',
-    breed: 'Sardi',
-    birthDate: '2024-03-01',
-    acquisitionType: 'born_on_farm',
-    status: 'active',
-    currentWeight: 59.5,
-    notes: 'Brebis gestante (saillie avec B-01).',
-    createdAt: '2026-01-10',
-  },
-];
+import { getSupabaseClient } from '../services/db';
 
-const initialTransactions = [
-  {
-    id: 1,
-    type: 'income',
-    category: 'animal_sale',
-    amount: 14500,
-    date: '2026-10-28',
-    counterpartyName: 'Acheteur Élevage Settat',
-    notes: 'Vente de 3 béliers Sardi pour reproduction',
-  },
-  {
-    id: 2,
-    type: 'expense',
-    category: 'feed_purchase',
-    amount: 3200,
-    date: '2026-11-01',
-    counterpartyName: 'Fournisseur Aliments Chaouia',
-    notes: 'Achat de 10 quintaux d orge et son de blé',
-  },
-  {
-    id: 3,
-    type: 'expense',
-    category: 'medication',
-    amount: 850,
-    date: '2026-11-02',
-    counterpartyName: 'Pharmacie Vétérinaire',
-    notes: 'Vaccins entérotoxémie + seringues automatiques',
-  },
-];
+const supabase = getSupabaseClient();
 
 export function setupBrowserFallbackApi() {
   if (typeof window !== 'undefined' && !window.api) {
-    console.log('[Browser Mode] Initializing fallback in-memory/localStorage API');
+    console.log('[Web Mode] Initializing Supabase API client');
     
-    let animals = JSON.parse(localStorage.getItem('sardi_mock_animals') || JSON.stringify(initialAnimals));
-    let transactions = JSON.parse(localStorage.getItem('sardi_mock_transactions') || JSON.stringify(initialTransactions));
-    let breedings = JSON.parse(localStorage.getItem('sardi_mock_breedings') || '[]');
-    let gestations = JSON.parse(localStorage.getItem('sardi_mock_gestations') || JSON.stringify([
-      {
-        id: 1,
-        eweId: 3,
-        breedingId: 1,
-        confirmationDate: '2026-09-01',
-        expectedDueDate: '2026-11-20',
-        status: 'confirmed',
-        notes: 'Saillie contrôlée avec bélier Al-Fahl',
-      }
-    ]));
-    let births = JSON.parse(localStorage.getItem('sardi_mock_births') || '[]');
-
     window.api = {
+      // --- DASHBOARD ---
       getDashboardStats: async () => {
-        const activeFlock = animals.filter((a: any) => a.status === 'active');
-        const rams = activeFlock.filter((a: any) => a.sex === 'M');
-        const ewes = activeFlock.filter((a: any) => a.sex === 'F');
-        const totalIncome = transactions.filter((t: any) => t.type === 'income').reduce((s: number, t: any) => s + t.amount, 0);
-        const totalExpense = transactions.filter((t: any) => t.type === 'expense').reduce((s: number, t: any) => s + t.amount, 0);
-
-        return {
-          success: true,
-          data: {
-            totalAnimals: activeFlock.length,
-            activeRams: rams.length,
-            activeEwes: ewes.length,
-            pregnantEwes: gestations.filter((g: any) => g.status === 'confirmed').length,
-            recentBirths: births.slice(0, 5),
-            financialSummary: {
-              income: totalIncome,
-              expense: totalExpense,
-              balance: totalIncome - totalExpense,
-            },
-          },
+        const { data: animals } = await supabase.from('animals').select('count');
+        const { data: breedings } = await supabase.from('breedings').select('count');
+        const { data: transactions } = await supabase.from('transactions').select('amount, type');
+        
+        const income = transactions?.filter(t => t.type === 'income').reduce((sum, t) => sum + (t.amount || 0), 0) || 0;
+        const expense = transactions?.filter(t => t.type === 'expense').reduce((sum, t) => sum + (t.amount || 0), 0) || 0;
+        
+        return { 
+          success: true, 
+          data: { 
+            totalAnimals: animals?.[0]?.count || 0,
+            activeRams: 0,
+            activeEwes: 0,
+            pregnantEwes: 0,
+            recentBirths: [],
+            financialSummary: { income, expense, balance: income - expense }
+          } 
         };
       },
 
-      getAnimals: async () => ({ success: true, data: [...animals] }),
-      getAnimalById: async (id: number) => ({ success: true, data: animals.find((a: any) => a.id === id) || null }),
-      createAnimal: async (data: any) => {
-        const newAnimal = { ...data, id: Date.now(), createdAt: new Date().toISOString() };
-        animals.unshift(newAnimal);
-        localStorage.setItem('sardi_mock_animals', JSON.stringify(animals));
-        return { success: true, data: newAnimal };
+      // --- ANIMALS ---
+      getAnimals: async (filter?: any) => {
+        const { data } = await supabase.from('animals').select('*');
+        return { success: true, data: data || [] };
       },
-      updateAnimal: async (id: number, data: any) => {
-        animals = animals.map((a: any) => a.id === id ? { ...a, ...data } : a);
-        localStorage.setItem('sardi_mock_animals', JSON.stringify(animals));
+      getAnimalById: async (id: number) => {
+        const { data } = await supabase.from('animals').select('*').eq('id', id).single();
         return { success: true, data };
       },
+      createAnimal: async (data: any) => {
+        const { data: result, error } = await supabase.from('animals').insert(data).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      updateAnimal: async (id: number, data: any) => {
+        const { data: result, error } = await supabase.from('animals').update(data).eq('id', id).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
       deleteAnimal: async (id: number) => {
-        animals = animals.filter((a: any) => a.id !== id);
-        localStorage.setItem('sardi_mock_animals', JSON.stringify(animals));
+        const { error } = await supabase.from('animals').delete().eq('id', id);
+        if (error) return { success: false, error: error.message };
         return { success: true };
       },
 
+      // --- WEIGHTS ---
       recordWeight: async (data: any) => {
-        animals = animals.map((a: any) => a.id === data.animalId ? { ...a, currentWeight: data.weight } : a);
-        localStorage.setItem('sardi_mock_animals', JSON.stringify(animals));
+        const { data: result, error } = await supabase.from('weights').insert(data).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      getWeights: async (animalId?: number) => {
+        let query = supabase.from('weights').select('*');
+        if (animalId) query = query.eq('animal_id', animalId);
+        const { data } = await query.order('date', { ascending: false });
+        return { success: true, data: data || [] };
+      },
+
+      // --- BREEDING & GESTATION ---
+      getBreedings: async () => {
+        const { data } = await supabase.from('breedings').select('*').order('breeding_date', { ascending: false });
+        return { success: true, data: data || [] };
+      },
+      createBreeding: async (data: any) => {
+        const { data: result, error } = await supabase.from('breedings').insert(data).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      getGestations: async () => {
+        const { data } = await supabase.from('gestations').select('*').order('expected_due_date', { ascending: false });
+        return { success: true, data: data || [] };
+      },
+      createGestation: async (data: any) => {
+        const { data: result, error } = await supabase.from('gestations').insert(data).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      getBirths: async () => {
+        const { data } = await supabase.from('births').select('*').order('birth_date', { ascending: false });
+        return { success: true, data: data || [] };
+      },
+      createBirth: async (data: any) => {
+        const { data: result, error } = await supabase.from('births').insert(data).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+
+      // --- HEALTH ---
+      getTreatments: async (animalId?: number) => {
+        let query = supabase.from('health_treatments').select('*');
+        if (animalId) query = query.eq('animal_id', animalId);
+        const { data } = await query.order('administered_date', { ascending: false });
+        return { success: true, data: data || [] };
+      },
+      createTreatment: async (data: any) => {
+        const { data: result, error } = await supabase.from('health_treatments').insert(data).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      updateTreatment: async (id: number, data: any) => {
+        const { data: result, error } = await supabase.from('health_treatments').update(data).eq('id', id).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      deleteTreatment: async (id: number) => {
+        const { error } = await supabase.from('health_treatments').delete().eq('id', id);
+        if (error) return { success: false, error: error.message };
         return { success: true };
       },
-      getWeights: async () => ({ success: true, data: [] }),
-
-      getBreedings: async () => ({ success: true, data: [...breedings] }),
-      createBreeding: async (data: any) => {
-        const item = { ...data, id: Date.now() };
-        breedings.unshift(item);
-        localStorage.setItem('sardi_mock_breedings', JSON.stringify(breedings));
-        return { success: true, data: item };
+      getCampaigns: async () => {
+        const { data } = await supabase.from('health_campaigns').select('*').order('date_administered', { ascending: false });
+        return { success: true, data: data || [] };
+      },
+      createCampaign: async (data: any) => {
+        const { data: result, error } = await supabase.from('health_campaigns').insert(data).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      updateCampaign: async (id: number, data: any) => {
+        const { data: result, error } = await supabase.from('health_campaigns').update(data).eq('id', id).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      deleteCampaign: async (id: number) => {
+        const { error } = await supabase.from('health_campaigns').delete().eq('id', id);
+        if (error) return { success: false, error: error.message };
+        return { success: true };
       },
 
-      getGestations: async () => ({ success: true, data: [...gestations] }),
-      createGestation: async (data: any) => {
-        const item = { ...data, id: Date.now() };
-        gestations.unshift(item);
-        localStorage.setItem('sardi_mock_gestations', JSON.stringify(gestations));
-        return { success: true, data: item };
+      // --- FEED & INVENTORY ---
+      getFeedInventory: async () => {
+        const { data } = await supabase.from('feed_inventory').select('*');
+        return { success: true, data: data || [] };
       },
-
-      getBirths: async () => ({ success: true, data: [...births] }),
-      createBirth: async (data: any) => {
-        const item = { ...data, id: Date.now() };
-        births.unshift(item);
-        localStorage.setItem('sardi_mock_births', JSON.stringify(births));
-        if (data.gestationId) {
-          gestations = gestations.map((g: any) => g.id === data.gestationId ? { ...g, status: 'completed' } : g);
-          localStorage.setItem('sardi_mock_gestations', JSON.stringify(gestations));
+      createFeedItem: async (data: any) => {
+        console.log('[Web Mode] createFeedItem called with:', data);
+        const { data: result, error } = await supabase.from('feed_inventory').insert(data).select().single();
+        if (error) {
+          console.error('[Web Mode] createFeedItem error:', error);
+          return { success: false, error: error.message };
         }
-        return { success: true, data: item };
+        console.log('[Web Mode] createFeedItem success:', result);
+        return { success: true, data: result };
       },
-      getTreatments: async () => ({ success: true, data: [] }),
-      createTreatment: async () => ({ success: true }),
-      getFeedInventory: async () => ({ success: true, data: [] }),
-      updateFeedInventory: async () => ({ success: true }),
+      updateFeedInventory: async (id: number, data: any) => {
+        const { data: result, error } = await supabase.from('feed_inventory').update(data).eq('id', id).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      deleteFeedItem: async (id: number) => {
+        const { error } = await supabase.from('feed_inventory').delete().eq('id', id);
+        if (error) return { success: false, error: error.message };
+        return { success: true };
+      },
 
-      getTransactions: async () => ({ success: true, data: [...transactions] }),
+      // --- FINANCE ---
+      getTransactions: async (filter?: any) => {
+        const { data } = await supabase.from('transactions').select('*').order('date', { ascending: false });
+        return { success: true, data: data || [] };
+      },
       createTransaction: async (data: any) => {
-        const newTx = { ...data, id: Date.now() };
-        transactions.unshift(newTx);
-        localStorage.setItem('sardi_mock_transactions', JSON.stringify(transactions));
-        return { success: true, data: newTx };
+        const { data: result, error } = await supabase.from('transactions').insert(data).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      updateTransaction: async (id: number, data: any) => {
+        const { data: result, error } = await supabase.from('transactions').update(data).eq('id', id).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      deleteTransaction: async (id: number) => {
+        const { error } = await supabase.from('transactions').delete().eq('id', id);
+        if (error) return { success: false, error: error.message };
+        return { success: true };
       },
 
-      getFarmSettings: async () => ({
-        success: true,
-        data: {
-          farmName: 'Élevage Ovin Sardi El Baraka',
-          ownerName: 'Éleveur Sardi',
-          location: 'Région Chaouia-Ouardigha / Settat, Maroc',
-          phone: '0661000000',
-          registrationNumber: 'MA-SARDI-2026',
-        },
-      }),
-      updateFarmSettings: async (data: any) => ({ success: true, data }),
-      createDatabaseBackup: async () => ({ success: true, path: 'C:\\Users\\Setup Game\\Desktop\\sardi_farm_backup.sqlite' }),
+      // --- SETTINGS & BACKUP ---
+      getFarmSettings: async () => {
+        const { data } = await supabase.from('farm_settings').select('*').single();
+        return { success: true, data };
+      },
+      updateFarmSettings: async (data: any) => {
+        const { data: result, error } = await supabase.from('farm_settings').upsert(data).select().single();
+        if (error) return { success: false, error: error.message };
+        return { success: true, data: result };
+      },
+      createDatabaseBackup: async () => {
+        return { success: false, error: 'Backup not available in web mode' };
+      },
     } as any;
   }
 }

@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   Sparkles,
 } from 'lucide-react';
+import { useAnimalsStore } from '../../store/useAnimalsStore';
 
 interface CalendarEvent {
   id: string;
@@ -24,8 +25,8 @@ interface CalendarEvent {
 
 export const CalendarView: React.FC = () => {
   const { t } = useTranslation();
+  const { animals, fetchAnimals } = useAnimalsStore();
   const [gestations, setGestations] = useState<any[]>([]);
-  const [animals, setAnimals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -34,13 +35,10 @@ export const CalendarView: React.FC = () => {
 
   const loadData = async () => {
     try {
+      fetchAnimals();
       if (window.api) {
-        const [gRes, aRes] = await Promise.all([
-          window.api.getGestations(),
-          window.api.getAnimals(),
-        ]);
+        const gRes = await window.api.getGestations();
         if (gRes.success) setGestations(gRes.data || []);
-        if (aRes.success) setAnimals(aRes.data || []);
       }
     } catch (e) {
       console.error(e);
@@ -61,10 +59,10 @@ export const CalendarView: React.FC = () => {
         );
         return {
           id: `gest-${g.id}`,
-          title: `Mise bas prévue : Brebis ${ewe?.tagNumber || `#${g.eweId}`}`,
+          title: t('calendar.expected_birth', { tag: ewe?.tagNumber || `#${g.eweId}` }),
           date: g.expectedDueDate,
           category: 'birth' as const,
-          description: `Gestation de 150 jours arrivée à terme. Prévoir la bergerie d'agnelage. (${daysLeft} jours restants)`,
+          description: `${t('calendar.gestation_complete')} (${daysLeft} ${t('health.days')})`,
           isUrgent: daysLeft <= 10,
         };
       }),
@@ -72,34 +70,34 @@ export const CalendarView: React.FC = () => {
     // Standard Seasonal Milestones for Moroccan Sardi Farming
     {
       id: 'eid-prep',
-      title: 'Démarrage Engraissement Spécial Aïd el-Adha',
+      title: t('calendar.fattening_title'),
       date: '2027-02-15',
       category: 'eid' as const,
-      description: 'Augmentation progressive de la ration concentrée (orge + luzerne) pour les béliers destinés au sacrifice.',
+      description: t('calendar.fattening_desc'),
       isUrgent: false,
     },
     {
       id: 'health-vaccin',
-      title: 'Campagne de Rappel Vaccin Entérotoxémie',
+      title: t('calendar.vaccine_campaign_title'),
       date: '2026-12-01',
       category: 'health' as const,
-      description: 'Vaccination collective de protection des troupeaux et agneaux de l’automne.',
+      description: t('calendar.vaccine_campaign_desc'),
       isUrgent: false,
     },
     {
       id: 'deworm-winter',
-      title: 'Déparasitage Interne Avant-Hiver',
+      title: t('calendar.deworming_title'),
       date: '2026-11-25',
       category: 'health' as const,
-      description: 'Administration antiparasitaire à base d’Ivermectine ou Albendazole pour préserver l’état corporel.',
+      description: t('calendar.deworming_desc'),
       isUrgent: true,
     },
     {
       id: 'shear-spring',
-      title: 'Tonte de Printemps & Tri de la Laine',
+      title: t('calendar.shearing_title'),
       date: '2027-03-20',
       category: 'feed' as const,
-      description: 'Tonte hygiénique annuelle du troupeau pour aérer les animaux avant les chaleurs.',
+      description: t('calendar.shearing_desc'),
       isUrgent: false,
     },
   ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -111,16 +109,16 @@ export const CalendarView: React.FC = () => {
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center space-x-2 rtl:space-x-reverse">
             <CalendarIcon className="w-5 h-5 text-primary" />
-            <span>Calendrier Fassi & Événements Agricoles</span>
+            <span>{t('calendar.title')}</span>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Planning chronologique des naissances attendues, campagnes vétérinaires et cycles de la ferme
+            {t('calendar.subtitle')}
           </p>
         </div>
 
         <div className="flex items-center space-x-2 rtl:space-x-reverse text-xs text-muted-foreground bg-accent/40 px-3 py-1.5 rounded-lg border border-border">
           <Clock className="w-4 h-4 text-primary" />
-          <span>Saison d'agnelage & hivernage 2026 / 2027</span>
+          <span>{t('calendar.season_title')}</span>
         </div>
       </div>
 
@@ -129,13 +127,13 @@ export const CalendarView: React.FC = () => {
         {/* Left 2 Cols: Timeline Events */}
         <div className="lg:col-span-2 space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-4">
-            Prochains rendez-vous programmés
+            {t('calendar.upcoming_title')}
           </h3>
 
           {events.length === 0 ? (
             <div className="bg-card border border-border rounded-xl p-10 text-center text-muted-foreground shadow-xs">
               <CalendarIcon className="w-8 h-8 mx-auto mb-2 opacity-30 text-primary" />
-              <p className="font-semibold text-xs">Aucun événement à venir</p>
+              <p className="font-semibold text-xs">{t('calendar.no_events')}</p>
             </div>
           ) : (
             events.map((event) => {
@@ -182,7 +180,7 @@ export const CalendarView: React.FC = () => {
                     {event.isUrgent && (
                       <span className="inline-flex items-center space-x-1 rtl:space-x-reverse text-[11px] font-bold text-warning mt-1">
                         <AlertCircle className="w-3.5 h-3.5" />
-                        <span>Action requise dans les 10 prochains jours</span>
+                        <span>{t('calendar.action_required')}</span>
                       </span>
                     )}
                   </div>
@@ -197,28 +195,28 @@ export const CalendarView: React.FC = () => {
           <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center space-x-1.5 rtl:space-x-reverse">
               <Sparkles className="w-4 h-4 text-primary" />
-              <span>Repères de l'Éleveur Sardi</span>
+              <span>{t('calendar.breeder_tips_title')}</span>
             </h3>
 
             <div className="space-y-3 text-xs">
               <div className="p-3 bg-accent/40 rounded-lg">
-                <strong className="text-foreground block mb-1">Durée de gestation :</strong>
+                <strong className="text-foreground block mb-1">{t('calendar.gestation_duration_title')}</strong>
                 <p className="text-muted-foreground text-[11px]">
-                  Exactement 147 à 152 jours (environ 5 mois). Préparer la litière sèche en paille 10 jours avant le terme.
+                  {t('calendar.gestation_duration_desc')}
                 </p>
               </div>
 
               <div className="p-3 bg-accent/40 rounded-lg">
-                <strong className="text-foreground block mb-1">Sevrage des agneaux :</strong>
+                <strong className="text-foreground block mb-1">{t('calendar.weaning_title')}</strong>
                 <p className="text-muted-foreground text-[11px]">
-                  Entre 60 et 90 jours après la naissance avec un poids moyen visé de 18 à 22 kg.
+                  {t('calendar.weaning_desc')}
                 </p>
               </div>
 
               <div className="p-3 bg-accent/40 rounded-lg">
-                <strong className="text-foreground block mb-1">Vaccin Entérotoxémie :</strong>
+                <strong className="text-foreground block mb-1">{t('calendar.vaccine_title')}</strong>
                 <p className="text-muted-foreground text-[11px]">
-                  Indispensable avant le début des régimes riches en grains d'orge pour éviter la mortalité brutale.
+                  {t('calendar.vaccine_desc')}
                 </p>
               </div>
             </div>

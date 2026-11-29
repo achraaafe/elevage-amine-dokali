@@ -9,109 +9,169 @@ import {
   Calendar,
   X,
   Check,
+  TrendingDown,
   Trash2,
   Sparkles,
 } from 'lucide-react';
-
-interface FeedItem {
-  id: number;
-  name: string;
-  quantityKg: number;
-  unitCostPerKg: number;
-  minThresholdKg: number;
-  lastRestocked: string;
-}
-
-const defaultFeeds: FeedItem[] = [
-  { id: 1, name: 'Orge en grains (شعير)', quantityKg: 1850, unitCostPerKg: 3.5, minThresholdKg: 500, lastRestocked: '2026-10-25' },
-  { id: 2, name: 'Foin de luzerne (فصة مجففة)', quantityKg: 920, unitCostPerKg: 2.8, minThresholdKg: 400, lastRestocked: '2026-10-28' },
-  { id: 3, name: 'Paille de blé (تبن)', quantityKg: 2400, unitCostPerKg: 1.2, minThresholdKg: 600, lastRestocked: '2026-10-15' },
-  { id: 4, name: 'Son de blé (نخالة)', quantityKg: 320, unitCostPerKg: 2.4, minThresholdKg: 350, lastRestocked: '2026-10-20' },
-  { id: 5, name: 'Aliment concentré engraissement (علف مركب)', quantityKg: 650, unitCostPerKg: 4.2, minThresholdKg: 300, lastRestocked: '2026-11-01' },
-];
+import { useStockStore } from '../../store/useStockStore';
 
 export const FeedingView: React.FC = () => {
   const { t } = useTranslation();
-  const [feedItems, setFeedItems] = useState<FeedItem[]>(() => {
-    const saved = localStorage.getItem('sardi_feed_stock');
-    return saved ? JSON.parse(saved) : defaultFeeds;
-  });
-
-  // Modal states for stock update
+  const { items, fetchStock, updateStockItem, addStockItem, deleteStockItem, recordMovement } = useStockStore();
+  const [loading, setLoading] = useState(true);
+  const [selectedFeedId, setSelectedFeedId] = useState<string | null>(null);
   const [isStockModalOpen, setIsStockModalOpen] = useState(false);
-  const [modalMode, setModalMode] = useState<'add' | 'consume'>('consume');
-  const [selectedFeedId, setSelectedFeedId] = useState<number>(1);
-  const [quantityInput, setQuantityInput] = useState<number>(50);
-
-  // Modal state for creating a custom new feed
   const [isNewFeedModalOpen, setIsNewFeedModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<'add' | 'consume'>('consume');
+  const [quantityInput, setQuantityInput] = useState<number>(50);
+  const [costPerKg, setCostPerKg] = useState<number>(0);
+  const [formLoading, setFormLoading] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [formSuccess, setFormSuccess] = useState(false);
+
+  // Custom feed creation state
   const [newFeedForm, setNewFeedForm] = useState({
     name: '',
+    type: 'grain' as const,
     quantityKg: 500,
     unitCostPerKg: 3.0,
     minThresholdKg: 200,
   });
 
   useEffect(() => {
-    localStorage.setItem('sardi_feed_stock', JSON.stringify(feedItems));
-  }, [feedItems]);
+    fetchStock();
+    setLoading(false);
+  }, []);
 
-  const handleUpdateStock = (e: React.FormEvent) => {
+  const handleUpdateStock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!quantityInput || quantityInput <= 0) return;
+    setFormError('');
+    setFormSuccess(false);
+    
+    if (!quantityInput || quantityInput <= 0) {
+      setFormError(t('feeding.invalid_quantity'));
+      return;
+    }
 
-    setFeedItems((prev) =>
-      prev.map((item) => {
-        if (item.id === selectedFeedId) {
-          const newQty = modalMode === 'add'
-            ? item.quantityKg + quantityInput
-            : Math.max(0, item.quantityKg - quantityInput);
-          return {
-            ...item,
-            quantityKg: newQty,
-            lastRestocked: modalMode === 'add' ? new Date().toISOString().slice(0, 10) : item.lastRestocked,
-          };
-        }
-        return item;
-      })
-    );
+    if (!selectedFeedId) {
+      setFormError(t('feeding.select_item'));
+      return;
+    }
 
-    setIsStockModalOpen(false);
-    setQuantityInput(50);
-  };
+    const item = items.find((i) => i.id === selectedFeedId);
+    if (!item) {
+      setFormError(t('feeding.item_not_found'));
+      return;
+    }
 
-  const handleCreateCustomFeed = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newFeedForm.name.trim()) return;
+    setFormLoading(true);
+    console.log('Mise à jour du stock:', { selectedFeedId, quantityInput, modalMode });
 
-    const newFeed: FeedItem = {
-      id: Date.now(),
-      name: newFeedForm.name.trim(),
-      quantityKg: parseFloat(newFeedForm.quantityKg.toString()) || 0,
-      unitCostPerKg: parseFloat(newFeedForm.unitCostPerKg.toString()) || 0,
-      minThresholdKg: parseFloat(newFeedForm.minThresholdKg.toString()) || 100,
-      lastRestocked: new Date().toISOString().slice(0, 10),
+    const newQty = modalMode === 'add'
+      ? item.quantityKg + quantityInput
+      : Math.max(0, item.quantityKg - quantityInput);
+
+    const updatedItem = {
+      ...item,
+      quantityKg: newQty,
+      lastRestocked: modalMode === 'add' ? new Date().toISOString().slice(0, 10) : item.lastRestocked,
     };
 
-    setFeedItems((prev) => [...prev, newFeed]);
-    setIsNewFeedModalOpen(false);
-    setNewFeedForm({
-      name: '',
-      quantityKg: 500,
-      unitCostPerKg: 3.0,
-      minThresholdKg: 200,
-    });
-  };
-
-  const handleDeleteFeed = (id: number) => {
-    if (window.confirm('Voulez-vous vraiment supprimer cet aliment de la liste ?')) {
-      setFeedItems((prev) => prev.filter((item) => item.id !== id));
+    try {
+      const success = await updateStockItem(selectedFeedId, updatedItem);
+      if (success) {
+        // Record the movement
+        recordMovement({
+          feedId: selectedFeedId,
+          type: modalMode === 'add' ? 'in' : 'out',
+          quantity: quantityInput,
+          costPerKg: modalMode === 'add' ? costPerKg : undefined,
+          date: new Date().toISOString().slice(0, 10),
+          notes: modalMode === 'add' ? t('feeding.restock') : t('feeding.consumption'),
+        });
+        
+        setFormSuccess(true);
+        setTimeout(() => {
+          setIsStockModalOpen(false);
+          setFormSuccess(false);
+          setQuantityInput(50);
+          setCostPerKg(0);
+        }, 1500);
+      } else {
+        setFormError(t('feeding.stock_update_error'));
+      }
+    } catch (e: any) {
+      setFormError(e.message || t('feeding.generic_error'));
+    } finally {
+      setFormLoading(false);
     }
   };
 
-  const totalStockKg = feedItems.reduce((sum, item) => sum + item.quantityKg, 0);
+  const handleCreateNewFeed = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError('');
+    setFormSuccess(false);
+
+    if (!newFeedForm.name || !newFeedForm.quantityKg || !newFeedForm.unitCostPerKg) {
+      setFormError(t('feeding.fill_required'));
+      return;
+    }
+
+    setFormLoading(true);
+    console.log('Création nouvel aliment:', newFeedForm);
+
+    try {
+      const success = await addStockItem({
+        name: newFeedForm.name,
+        type: newFeedForm.type,
+        quantityKg: newFeedForm.quantityKg,
+        unitCostPerKg: newFeedForm.unitCostPerKg,
+        minThresholdKg: newFeedForm.minThresholdKg,
+        lastRestocked: new Date().toISOString().slice(0, 10),
+      });
+
+      if (success) {
+        setFormSuccess(true);
+        setTimeout(() => {
+          setIsNewFeedModalOpen(false);
+          setFormSuccess(false);
+          setNewFeedForm({
+            name: '',
+            type: 'grain',
+            quantityKg: 500,
+            unitCostPerKg: 3.0,
+            minThresholdKg: 200,
+          });
+        }, 1500);
+      } else {
+        setFormError(t('feeding.create_feed_error'));
+      }
+    } catch (e: any) {
+      setFormError(e.message || t('feeding.generic_error'));
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
+  const handleDeleteFeed = async (id: string) => {
+    if (!confirm(t('feeding.delete_confirm'))) return;
+
+    setFormLoading(true);
+    try {
+      const success = await deleteStockItem(id);
+      if (!success) {
+        setFormError(t('feeding.delete_error'));
+      }
+    } catch (e: any) {
+      setFormError(e.message || t('feeding.generic_error'));
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
+  const lowStockItems = items.filter((item) => item.quantityKg <= item.minThresholdKg);
+  const totalStockKg = items.reduce((sum, item) => sum + item.quantityKg, 0);
   const totalStockTons = (totalStockKg / 1000).toFixed(2);
-  const lowStockItems = feedItems.filter((item) => item.quantityKg <= item.minThresholdKg);
 
   return (
     <div className="space-y-6">
@@ -120,10 +180,10 @@ export const FeedingView: React.FC = () => {
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center space-x-2 rtl:space-x-reverse">
             <Wheat className="w-5 h-5 text-warning" />
-            <span>Alimentation & Stock de Fourrage</span>
+            <span>{t('feeding.page_title')}</span>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Suivi personnalisé de vos aliments (orge, luzerne, son, concentré ou tout aliment sur mesure)
+            {t('feeding.page_subtitle')}
           </p>
         </div>
 
@@ -133,7 +193,7 @@ export const FeedingView: React.FC = () => {
             className="flex items-center space-x-1.5 rtl:space-x-reverse bg-accent hover:bg-accent/80 border border-border px-3.5 py-2 rounded-lg text-xs font-semibold text-foreground transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-primary" />
-            <span>+ Ajouter un aliment personnalisé</span>
+            <span>{t('feeding.add_custom_feed')}</span>
           </button>
           <button
             onClick={() => {
@@ -143,7 +203,7 @@ export const FeedingView: React.FC = () => {
             className="flex items-center space-x-1.5 rtl:space-x-reverse bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
           >
             <Minus className="w-3.5 h-3.5" />
-            <span>Sortie ration</span>
+            <span>{t('feeding.ration_out')}</span>
           </button>
           <button
             onClick={() => {
@@ -153,7 +213,7 @@ export const FeedingView: React.FC = () => {
             className="flex items-center space-x-1.5 rtl:space-x-reverse bg-primary text-primary-foreground hover:bg-primary/90 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors shadow-xs cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Entrée stock</span>
+            <span>{t('feeding.stock_in')}</span>
           </button>
         </div>
       </div>
@@ -164,10 +224,10 @@ export const FeedingView: React.FC = () => {
           <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
           <div className="text-xs">
             <p className="font-bold text-foreground">
-              Alerte Réserve : {lowStockItems.length} aliment(s) sous le seuil d'alerte !
+              {t('feeding.stock_alert')}{lowStockItems.length} {t('feeding.alerts_label')}
             </p>
             <p className="text-muted-foreground mt-0.5">
-              Aliments concernés : {lowStockItems.map((i) => i.name).join(', ')}. Prévoir une commande pour éviter la rupture.
+              {t('feeding.feeds_concerned')}{lowStockItems.map((i) => i.name).join(', ')}.
             </p>
           </div>
         </div>
@@ -177,12 +237,12 @@ export const FeedingView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Réserve Totale en Stock</p>
+            <p className="text-xs font-medium text-muted-foreground">{t('feeding.total_stock')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
               <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
                 {totalStockTons}
               </span>
-              <span className="text-xs text-muted-foreground">tonnes ({totalStockKg.toLocaleString()} kg)</span>
+              <span className="text-xs text-muted-foreground">{t('feeding.tonnes_label', { kg: totalStockKg.toLocaleString() })}</span>
             </div>
           </div>
           <div className="p-3 rounded-xl bg-warning/10 text-warning">
@@ -192,12 +252,12 @@ export const FeedingView: React.FC = () => {
 
         <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Nombre d'Aliments Gérés</p>
+            <p className="text-xs font-medium text-muted-foreground">{t('feeding.feeds_managed')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
               <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
-                {feedItems.length}
+                {items.length}
               </span>
-              <span className="text-xs text-muted-foreground">types d'aliments</span>
+              <span className="text-xs text-muted-foreground">{t('feeding.feed_types')}</span>
             </div>
           </div>
           <div className="p-3 rounded-xl bg-primary/10 text-primary">
@@ -207,16 +267,16 @@ export const FeedingView: React.FC = () => {
 
         <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Seuils Critiques</p>
+            <p className="text-xs font-medium text-muted-foreground">{t('feeding.critical_thresholds')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
               <span
                 className={`text-2xl font-bold tracking-tight tabular-nums ${
                   lowStockItems.length > 0 ? 'text-destructive' : 'text-success'
                 }`}
               >
-                {lowStockItems.length === 0 ? 'Aucun' : `${lowStockItems.length} alerte(s)`}
+                {lowStockItems.length === 0 ? t('feeding.none_label') : `${lowStockItems.length} ${t('feeding.alerts_label')}`}
               </span>
-              <span className="text-xs text-muted-foreground">sous réserve mini</span>
+              <span className="text-xs text-muted-foreground">{t('feeding.below_min')}</span>
             </div>
           </div>
           <div className="p-3 rounded-xl bg-accent text-foreground">
@@ -227,7 +287,7 @@ export const FeedingView: React.FC = () => {
 
       {/* Feed Inventory Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {feedItems.map((item) => {
+        {items.map((item) => {
           const isLow = item.quantityKg <= item.minThresholdKg;
           const maxCapacity = Math.max(item.quantityKg * 1.5, item.minThresholdKg * 3);
           const percent = Math.min(100, Math.round((item.quantityKg / maxCapacity) * 100));
@@ -241,7 +301,7 @@ export const FeedingView: React.FC = () => {
                 <div>
                   <h3 className="text-sm font-bold text-foreground">{item.name}</h3>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Coût estimé : ~{item.unitCostPerKg} MAD/kg
+                    {t('feeding.cost_estimate', { price: item.unitCostPerKg })}
                   </p>
                 </div>
 
@@ -253,12 +313,12 @@ export const FeedingView: React.FC = () => {
                         : 'bg-success/15 text-success'
                     }`}
                   >
-                    {isLow ? 'Stock critique' : 'Disponible'}
+                    {(item.quantityKg || 0) <= (item.minThresholdKg || 0) ? t('feeding.stock_critical') : t('feeding.stock_available')}
                   </span>
                   <button
                     onClick={() => handleDeleteFeed(item.id)}
                     className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer"
-                    title="Supprimer cet aliment"
+                    title={t('feeding.delete_feed_title')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -269,10 +329,10 @@ export const FeedingView: React.FC = () => {
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="font-bold text-foreground tabular-nums text-base">
-                    {item.quantityKg.toLocaleString()} kg
+                    {item.quantityKg.toLocaleString()} {t('common.kg')}
                   </span>
                   <span className="text-muted-foreground text-[11px]">
-                    Seuil mini : {item.minThresholdKg} kg
+                    {t('feeding.min_threshold', { value: item.minThresholdKg })}
                   </span>
                 </div>
                 <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
@@ -286,7 +346,7 @@ export const FeedingView: React.FC = () => {
               </div>
 
               <div className="pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-                <span className="text-[11px]">Dernière entrée : {item.lastRestocked}</span>
+                <span className="text-[11px]">{t('feeding.last_entry', { date: item.lastRestocked })}</span>
                 <button
                   onClick={() => {
                     setSelectedFeedId(item.id);
@@ -295,7 +355,7 @@ export const FeedingView: React.FC = () => {
                   }}
                   className="text-primary hover:underline font-semibold cursor-pointer text-xs"
                 >
-                  Distribuer ration
+                  {t('feeding.distribute_ration')}
                 </button>
               </div>
             </div>
@@ -311,7 +371,7 @@ export const FeedingView: React.FC = () => {
               <h3 className="text-sm font-bold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
                 <Wheat className="w-4 h-4 text-warning" />
                 <span>
-                  {modalMode === 'add' ? 'Réapprovisionner le stock' : 'Distribuer la ration quotidienne'}
+                  {modalMode === 'add' ? t('feeding.restock_title') : t('feeding.distribute_title')}
                 </span>
               </h3>
               <button
@@ -323,18 +383,31 @@ export const FeedingView: React.FC = () => {
             </div>
 
             <form onSubmit={handleUpdateStock} className="p-4 space-y-4">
+              {formError && (
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
+                  <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-red-500">{formError}</p>
+                </div>
+              )}
+
+              {formSuccess && (
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                  <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-emerald-500">{t('feeding.stock_updated_success')}</p>
+                </div>
+              )}
               <div>
                 <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
-                  Type d'aliment *
+                  {t('feeding.feed_type_label')}
                 </label>
                 <select
                   className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
-                  value={selectedFeedId}
-                  onChange={(e) => setSelectedFeedId(parseInt(e.target.value))}
+                  value={selectedFeedId || ''}
+                  onChange={(e) => setSelectedFeedId(e.target.value || null)}
                 >
-                  {feedItems.map((item) => (
+                  {items.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.name} (Stock actuel: {item.quantityKg} kg)
+                      {item.name} ({t('common.status')}: {item.quantityKg} {t('common.kg')})
                     </option>
                   ))}
                 </select>
@@ -342,7 +415,7 @@ export const FeedingView: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
-                  {modalMode === 'add' ? 'Quantité ajoutée (kg) *' : 'Quantité consommée (kg) *'}
+                  {modalMode === 'add' ? t('feeding.quantity_added') : t('feeding.quantity_consumed')}
                 </label>
                 <input
                   type="number"
@@ -365,10 +438,20 @@ export const FeedingView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-primary text-primary-foreground px-4 py-1.5 rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors shadow-xs cursor-pointer"
+                  disabled={formLoading}
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
                 >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Confirmer</span>
+                  {formLoading ? (
+                    <>
+                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>{t('common.saving')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{t('feeding.confirm')}</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -383,7 +466,7 @@ export const FeedingView: React.FC = () => {
             <div className="flex items-center justify-between p-4 border-b border-border">
               <h3 className="text-sm font-bold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
                 <Sparkles className="w-4 h-4 text-primary" />
-                <span>Créer un aliment personnalisé</span>
+                <span>{t('feeding.create_custom_title')}</span>
               </h3>
               <button
                 onClick={() => setIsNewFeedModalOpen(false)}
@@ -393,15 +476,28 @@ export const FeedingView: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleCreateCustomFeed} className="p-4 space-y-4">
+            <form onSubmit={handleCreateNewFeed} className="p-4 space-y-4">
+              {formError && (
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
+                  <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-red-500">{formError}</p>
+                </div>
+              )}
+
+              {formSuccess && (
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                  <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-emerald-500">{t('feeding.feed_created_success')}</p>
+                </div>
+              )}
               <div>
                 <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
-                  Nom de l'aliment (Écrivez ce que vous voulez) *
+                  {t('feeding.feed_name_label')}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Ex: Maïs concassé, Tourteau de soja, Mélange maison..."
+                  placeholder={t('feeding.feed_name_placeholder')}
                   className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
                   value={newFeedForm.name}
                   onChange={(e) => setNewFeedForm({ ...newFeedForm, name: e.target.value })}
@@ -412,7 +508,7 @@ export const FeedingView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
-                    Stock initial (kg)
+                    {t('feeding.initial_stock')}
                   </label>
                   <input
                     type="number"
@@ -426,7 +522,7 @@ export const FeedingView: React.FC = () => {
 
                 <div>
                   <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
-                    Prix au kg (MAD)
+                    {t('feeding.price_per_kg')}
                   </label>
                   <input
                     type="number"
@@ -441,7 +537,7 @@ export const FeedingView: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
-                  Seuil d'alerte de stock bas (kg)
+                  {t('feeding.stock_alert_threshold')}
                 </label>
                 <input
                   type="number"
@@ -452,7 +548,7 @@ export const FeedingView: React.FC = () => {
                   onChange={(e) => setNewFeedForm({ ...newFeedForm, minThresholdKg: parseFloat(e.target.value) || 0 })}
                 />
                 <p className="text-[10px] text-muted-foreground mt-1">
-                  L'application affichera une alerte dès que votre stock descendra en dessous de ce seuil.
+                  {t('feeding.alert_explanation')}
                 </p>
               </div>
 
@@ -466,10 +562,20 @@ export const FeedingView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-primary text-primary-foreground px-4 py-1.5 rounded-lg text-xs font-medium hover:bg-primary/90 transition-colors shadow-xs cursor-pointer"
+                  disabled={formLoading}
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
                 >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Ajouter au stock</span>
+                  {formLoading ? (
+                    <>
+                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>{t('common.saving')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{t('feeding.add_to_stock')}</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>

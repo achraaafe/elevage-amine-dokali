@@ -1,74 +1,52 @@
 {
   "name": "sardi-farm-manager",
   "version": "1.0.0",
-  "description": "Système professionnel de gestion d'élevage ovin Sardi pour Windows",
-  "main": "dist-electron/main.js",
+  "description": "Professional sheep farm management system with offline-first functionality",
   "scripts": {
     "dev": "vite",
-    "start": "electron .",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "dist": "npm run build && electron-builder --win",
-    "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
-    "postinstall": "electron-rebuild -f -w better-sqlite3"
+    "migrate": "node scripts/migrate-sqlite-to-supabase.js"
   },
   "author": "Sardi Farm Manager Team",
   "license": "ISC",
   "dependencies": {
     "@hookform/resolvers": "^7.0.2",
+    "@supabase/supabase-js": "^2.119.0",
     "@types/qrcode": "^1.5.6",
-    "better-sqlite3": "^13.0.3",
+    "better-sqlite3": "^13.2.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
+    "dexie": "^4.4.7",
     "drizzle-orm": "^0.45.4",
+    "framer-motion": "^14.14.0",
     "i18next": "^26.7.1",
     "lucide-react": "^1.68.0",
+    "papaparse": "^5.7.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.91.0",
+    "react-hot-toast": "^2.6.1",
     "react-i18next": "^17.1.12",
     "recharts": "^3.10.1",
     "tailwind-merge": "^3.7.0",
+    "tsx": "^4.23.15",
+    "uuid": "^14.0.3",
+    "xlsx": "^0.18.5",
     "zod": "^4.6.7",
     "zustand": "^5.0.16"
   },
   "devDependencies": {
-    "@electron/rebuild": "^4.2.1",
     "@tailwindcss/vite": "^4.3.4",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
-    "drizzle-kit": "^0.31.11",
-    "electron": "^45.2.2",
-    "electron-builder": "^26.18.0",
     "tailwindcss": "^4.3.4",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5",
-    "vite-plugin-electron": "^1.2.0",
-    "vite-plugin-electron-renderer": "^1.0.0"
-  },
-  "build": {
-    "appId": "com.sardifarm.manager",
-    "productName": "SARDI FARM MANAGER",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "dist/**/*",
-      "dist-electron/**/*"
-    ],
-    "win": {
-      "target": "nsis"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "SARDI FARM MANAGER"
-    }
+    "vite": "^8.3.5"
   }
 }

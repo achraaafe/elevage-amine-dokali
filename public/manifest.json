@@ -1,0 +1,21 @@
+{
+  "name": "Sardi Farm Manager",
+  "short_name": "Sardi Farm",
+  "description": "Gestion d'élevage ovin Sardi - Application de gestion agricole",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F0",
+  "theme_color": "#2F4A3A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/sheep-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["agriculture", "productivity"],
+  "lang": "fr",
+  "dir": "ltr"
+}
