@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Shell } from './components/layout/Shell';
 import { CommandPalette } from './components/command-palette/CommandPalette';
+import { IllustrationSprites } from './components/illustrations/IllustrationSprites';
 import { DashboardView } from './modules/dashboard/DashboardView';
 import { AnimalsView } from './modules/animals/AnimalsView';
 import { FinanceView } from './modules/finance/FinanceView';
@@ -122,6 +123,9 @@ export default function App() {
 
   return (
     <>
+      {/* SVG Sprites for illustrations */}
+      <IllustrationSprites />
+
       {/* Aurora Background */}
       <div className="sf-aurora">
         <div className="sf-aurora-blob sf-aurora-blob-1" />

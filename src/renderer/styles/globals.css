@@ -447,4 +447,57 @@
       transition-duration: 0.01ms !important;
     }
   }
+
+  /* SVG Animation Styles */
+  .sun {
+    animation: sunp 4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .cl {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .c1 {
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+
+  .c2 {
+    animation: drift 6s ease-in-out infinite alternate-reverse;
+  }
+
+  .bird {
+    animation: fly 8s ease-in-out infinite;
+  }
+
+  .sh {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .s1 {
+    animation: bob 4s ease-in-out infinite;
+  }
+
+  .s2 {
+    animation: bob 4.5s ease-in-out infinite 0.5s;
+  }
+
+  .s3 {
+    animation: bob 5s ease-in-out infinite 1s;
+  }
+
+  .tw {
+    animation: tw 3s ease-in-out infinite;
+  }
+
+  .t2 {
+    animation: tw 3.5s ease-in-out infinite 1s;
+  }
+
+  .fl {
+    animation: flt 4s ease-in-out infinite;
+  }
 }
