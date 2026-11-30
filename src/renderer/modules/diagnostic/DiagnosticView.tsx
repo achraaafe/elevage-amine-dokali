@@ -245,22 +245,22 @@ export const DiagnosticView: React.FC = () => {
   const getStatusIcon = (status: 'success' | 'error' | 'warning') => {
     switch (status) {
       case 'success':
-        return <CheckCircle className="w-5 h-5 text-green-500" />;
+        return <CheckCircle className="w-5 h-5" style={{ color: '#22C55E' }} />;
       case 'error':
-        return <XCircle className="w-5 h-5 text-red-500" />;
+        return <XCircle className="w-5 h-5" style={{ color: '#EF4444' }} />;
       case 'warning':
-        return <AlertTriangle className="w-5 h-5 text-yellow-500" />;
+        return <AlertTriangle className="w-5 h-5" style={{ color: '#F59E0B' }} />;
     }
   };
 
   const getStatusColor = (status: 'success' | 'error' | 'warning') => {
     switch (status) {
       case 'success':
-        return 'border-green-500/30 bg-green-500/10';
+        return 'border-[rgba(34, 197, 94, 0.3)] bg-[rgba(34, 197, 94, 0.1)]';
       case 'error':
-        return 'border-red-500/30 bg-red-500/10';
+        return 'border-[rgba(239, 68, 68, 0.3)] bg-[rgba(239, 68, 68, 0.1)]';
       case 'warning':
-        return 'border-yellow-500/30 bg-yellow-500/10';
+        return 'border-[rgba(245, 158, 11, 0.3)] bg-[rgba(245, 158, 11, 0.1)]';
     }
   };
 
@@ -269,16 +269,21 @@ export const DiagnosticView: React.FC = () => {
   const warningCount = results.filter(r => r.status === 'warning').length;
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-6 animate-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Diagnostic Page</h1>
-          <p className="text-muted-foreground">Test the new repository-based data flow</p>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--ink)' }}>Diagnostic Page</h1>
+          <p style={{ color: 'var(--mut)' }}>Test the new repository-based data flow</p>
         </div>
         <button
           onClick={runDiagnostics}
           disabled={isRunning}
-          className="flex items-center space-x-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
+          className="flex items-center space-x-2 px-4 py-2 rounded-lg transition-all cursor-pointer disabled:opacity-50"
+          style={{
+            background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+            color: 'var(--btx)',
+            boxShadow: '0 6px 18px -6px var(--ac)',
+          }}
         >
           <RefreshCw className={`w-4 h-4 ${isRunning ? 'animate-spin' : ''}`} />
           <span>Run Diagnostics</span>
@@ -287,26 +292,26 @@ export const DiagnosticView: React.FC = () => {
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+        <div className="rounded-lg p-4" style={{ background: 'rgba(34, 197, 94, 0.1)', border: '1px solid rgba(34, 197, 94, 0.3)' }}>
           <div className="flex items-center space-x-2">
-            <CheckCircle className="w-5 h-5 text-green-500" />
-            <span className="text-2xl font-bold text-green-500">{successCount}</span>
+            <CheckCircle className="w-5 h-5" style={{ color: '#22C55E' }} />
+            <span className="text-2xl font-bold" style={{ color: '#22C55E' }}>{successCount}</span>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">Passed</p>
+          <p className="text-sm mt-1" style={{ color: 'var(--mut)' }}>Passed</p>
         </div>
-        <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
+        <div className="rounded-lg p-4" style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
           <div className="flex items-center space-x-2">
-            <XCircle className="w-5 h-5 text-red-500" />
-            <span className="text-2xl font-bold text-red-500">{errorCount}</span>
+            <XCircle className="w-5 h-5" style={{ color: '#EF4444' }} />
+            <span className="text-2xl font-bold" style={{ color: '#EF4444' }}>{errorCount}</span>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">Failed</p>
+          <p className="text-sm mt-1" style={{ color: 'var(--mut)' }}>Failed</p>
         </div>
-        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4">
+        <div className="rounded-lg p-4" style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
           <div className="flex items-center space-x-2">
-            <AlertTriangle className="w-5 h-5 text-yellow-500" />
-            <span className="text-2xl font-bold text-yellow-500">{warningCount}</span>
+            <AlertTriangle className="w-5 h-5" style={{ color: '#F59E0B' }} />
+            <span className="text-2xl font-bold" style={{ color: '#F59E0B' }}>{warningCount}</span>
           </div>
-          <p className="text-sm text-muted-foreground mt-1">Warnings</p>
+          <p className="text-sm mt-1" style={{ color: 'var(--mut)' }}>Warnings</p>
         </div>
       </div>
 
@@ -315,16 +320,16 @@ export const DiagnosticView: React.FC = () => {
         {results.map((result, index) => (
           <div
             key={index}
-            className={`border rounded-lg p-4 ${getStatusColor(result.status)}`}
+            className={`border rounded-lg p-4 transition-all duration-200 hover:-translate-y-1 ${getStatusColor(result.status)}`}
           >
             <div className="flex items-start justify-between">
               <div className="flex items-start space-x-3">
                 {getStatusIcon(result.status)}
                 <div>
-                  <h3 className="font-semibold">{result.name}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{result.message}</p>
+                  <h3 className="font-semibold" style={{ color: 'var(--ink)' }}>{result.name}</h3>
+                  <p className="text-sm mt-1" style={{ color: 'var(--mut)' }}>{result.message}</p>
                   {result.details && (
-                    <p className="text-xs text-muted-foreground mt-2 font-mono">{result.details}</p>
+                    <p className="text-xs mt-2 font-mono" style={{ color: 'var(--mut)' }}>{result.details}</p>
                   )}
                 </div>
               </div>
@@ -334,16 +339,23 @@ export const DiagnosticView: React.FC = () => {
       </div>
 
       {/* Architecture Info */}
-      <div className="bg-muted/50 border border-border rounded-lg p-6">
-        <h2 className="text-lg font-bold mb-4 flex items-center space-x-2">
-          <Database className="w-5 h-5" />
+      <div 
+        className="rounded-lg p-6 transition-all duration-200 hover:-translate-y-1"
+        style={{
+          background: 'var(--s2)',
+          border: '1px solid var(--line)',
+          boxShadow: 'var(--sh)',
+        }}
+      >
+        <h2 className="text-lg font-bold mb-4 flex items-center space-x-2" style={{ color: 'var(--ink)' }}>
+          <Database className="w-5 h-5" style={{ color: 'var(--ac)' }} />
           <span>Architecture Overview</span>
         </h2>
         <div className="space-y-2 text-sm">
-          <p><strong>Data Flow:</strong> UI → Zustand Store → Repository → Dexie (local) → Outbox → Sync → Supabase</p>
-          <p><strong>Type Convention:</strong> camelCase in TypeScript, snake_case in database</p>
-          <p><strong>ID Format:</strong> String UUIDs (not numbers)</p>
-          <p><strong>Stores Updated:</strong> Animals, Stock, Transactions, Weights, Breeding, Health, Dashboard</p>
+          <p style={{ color: 'var(--ink)' }}><strong>Data Flow:</strong> UI → Zustand Store → Repository → Dexie (local) → Outbox → Sync → Supabase</p>
+          <p style={{ color: 'var(--ink)' }}><strong>Type Convention:</strong> camelCase in TypeScript, snake_case in database</p>
+          <p style={{ color: 'var(--ink)' }}><strong>ID Format:</strong> String UUIDs (not numbers)</p>
+          <p style={{ color: 'var(--ink)' }}><strong>Stores Updated:</strong> Animals, Stock, Transactions, Weights, Breeding, Health, Dashboard</p>
         </div>
       </div>
     </div>

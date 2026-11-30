@@ -174,15 +174,17 @@ export const FeedingView: React.FC = () => {
   const totalStockTons = (totalStockKg / 1000).toFixed(2);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-            <Wheat className="w-5 h-5 text-warning" />
+          <h2 className="text-xl font-bold tracking-tight flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+            <span style={{ color: 'var(--ac)' }}>
+              <Wheat className="w-5 h-5" />
+            </span>
             <span>{t('feeding.page_title')}</span>
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs mt-0.5" style={{ color: 'var(--mut)' }}>
             {t('feeding.page_subtitle')}
           </p>
         </div>
@@ -190,9 +192,14 @@ export const FeedingView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsNewFeedModalOpen(true)}
-            className="flex items-center space-x-1.5 rtl:space-x-reverse bg-accent hover:bg-accent/80 border border-border px-3.5 py-2 rounded-lg text-xs font-semibold text-foreground transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+            style={{
+              background: 'var(--s2)',
+              border: '1px solid var(--line)',
+              color: 'var(--ink)',
+            }}
           >
-            <Sparkles className="w-3.5 h-3.5 text-primary" />
+            <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--ac)' }} />
             <span>{t('feeding.add_custom_feed')}</span>
           </button>
           <button
@@ -200,7 +207,12 @@ export const FeedingView: React.FC = () => {
               setModalMode('consume');
               setIsStockModalOpen(true);
             }}
-            className="flex items-center space-x-1.5 rtl:space-x-reverse bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            style={{
+              background: 'var(--s1)',
+              border: '1px solid var(--line)',
+              color: 'var(--ink)',
+            }}
           >
             <Minus className="w-3.5 h-3.5" />
             <span>{t('feeding.ration_out')}</span>
@@ -210,7 +222,12 @@ export const FeedingView: React.FC = () => {
               setModalMode('add');
               setIsStockModalOpen(true);
             }}
-            className="flex items-center space-x-1.5 rtl:space-x-reverse bg-primary text-primary-foreground hover:bg-primary/90 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors shadow-xs cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            style={{
+              background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+              color: 'var(--btx)',
+              boxShadow: '0 6px 18px -6px var(--ac)',
+            }}
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{t('feeding.stock_in')}</span>
@@ -220,13 +237,13 @@ export const FeedingView: React.FC = () => {
 
       {/* Critical Stock Alert Banner */}
       {lowStockItems.length > 0 && (
-        <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 flex items-start space-x-3 rtl:space-x-reverse">
-          <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
+        <div className="rounded-xl p-4 flex items-start space-x-3 rtl:space-x-reverse" style={{ background: 'rgba(245, 158, 11, 0.13)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: '#F59E0B' }} />
           <div className="text-xs">
-            <p className="font-bold text-foreground">
+            <p className="font-bold" style={{ color: 'var(--ink)' }}>
               {t('feeding.stock_alert')}{lowStockItems.length} {t('feeding.alerts_label')}
             </p>
-            <p className="text-muted-foreground mt-0.5">
+            <p className="mt-0.5" style={{ color: 'var(--mut)' }}>
               {t('feeding.feeds_concerned')}{lowStockItems.map((i) => i.name).join(', ')}.
             </p>
           </div>
@@ -235,52 +252,75 @@ export const FeedingView: React.FC = () => {
 
       {/* Overall Stock Status Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex items-center justify-between">
+        <div 
+          className="rounded-xl p-5 flex items-center justify-between transition-all duration-200 hover:-translate-y-1"
+          style={{
+            background: 'var(--s1)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--sh)',
+            backdropFilter: 'blur(10px) saturate(150%)',
+          }}
+        >
           <div>
-            <p className="text-xs font-medium text-muted-foreground">{t('feeding.total_stock')}</p>
+            <p className="text-xs font-medium" style={{ color: 'var(--mut)' }}>{t('feeding.total_stock')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
-              <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+              <span className="text-2xl font-bold tracking-tight tabular-nums" style={{ color: 'var(--ink)' }}>
                 {totalStockTons}
               </span>
-              <span className="text-xs text-muted-foreground">{t('feeding.tonnes_label', { kg: totalStockKg.toLocaleString() })}</span>
+              <span className="text-xs" style={{ color: 'var(--mut)' }}>{t('feeding.tonnes_label', { kg: totalStockKg.toLocaleString() })}</span>
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-warning/10 text-warning">
-            <Wheat className="w-5 h-5" />
+          <div className="p-3 rounded-xl" style={{ background: 'rgba(245, 158, 11, 0.13)' }}>
+            <Wheat className="w-5 h-5" style={{ color: '#F59E0B' }} />
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex items-center justify-between">
+        <div 
+          className="rounded-xl p-5 flex items-center justify-between transition-all duration-200 hover:-translate-y-1"
+          style={{
+            background: 'var(--s1)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--sh)',
+            backdropFilter: 'blur(10px) saturate(150%)',
+          }}
+        >
           <div>
-            <p className="text-xs font-medium text-muted-foreground">{t('feeding.feeds_managed')}</p>
+            <p className="text-xs font-medium" style={{ color: 'var(--mut)' }}>{t('feeding.feeds_managed')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
-              <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+              <span className="text-2xl font-bold tracking-tight tabular-nums" style={{ color: 'var(--ink)' }}>
                 {items.length}
               </span>
-              <span className="text-xs text-muted-foreground">{t('feeding.feed_types')}</span>
+              <span className="text-xs" style={{ color: 'var(--mut)' }}>{t('feeding.feed_types')}</span>
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-primary/10 text-primary">
-            <Package className="w-5 h-5" />
+          <div className="p-3 rounded-xl" style={{ background: 'var(--acs)' }}>
+            <Package className="w-5 h-5" style={{ color: 'var(--ac)' }} />
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex items-center justify-between">
+        <div 
+          className="rounded-xl p-5 flex items-center justify-between transition-all duration-200 hover:-translate-y-1"
+          style={{
+            background: 'var(--s1)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--sh)',
+            backdropFilter: 'blur(10px) saturate(150%)',
+          }}
+        >
           <div>
-            <p className="text-xs font-medium text-muted-foreground">{t('feeding.critical_thresholds')}</p>
+            <p className="text-xs font-medium" style={{ color: 'var(--mut)' }}>{t('feeding.critical_thresholds')}</p>
             <div className="flex items-baseline space-x-1.5 rtl:space-x-reverse mt-2">
               <span
-                className={`text-2xl font-bold tracking-tight tabular-nums ${
-                  lowStockItems.length > 0 ? 'text-destructive' : 'text-success'
-                }`}
+                className="text-2xl font-bold tracking-tight tabular-nums"
+                style={{ color: lowStockItems.length > 0 ? '#EF4444' : '#22C55E' }}
               >
                 {lowStockItems.length === 0 ? t('feeding.none_label') : `${lowStockItems.length} ${t('feeding.alerts_label')}`}
               </span>
-              <span className="text-xs text-muted-foreground">{t('feeding.below_min')}</span>
+              <span className="text-xs" style={{ color: 'var(--mut)' }}>{t('feeding.below_min')}</span>
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-accent text-foreground">
-            <Calendar className="w-5 h-5" />
+          <div className="p-3 rounded-xl" style={{ background: 'var(--s2)' }}>
+            <Calendar className="w-5 h-5" style={{ color: 'var(--ink)' }} />
           </div>
         </div>
       </div>
@@ -295,29 +335,36 @@ export const FeedingView: React.FC = () => {
           return (
             <div
               key={item.id}
-              className="bg-card border border-border rounded-xl p-5 shadow-xs flex flex-col justify-between space-y-4 relative group"
+              className="p-5 rounded-xl flex flex-col justify-between space-y-4 relative group transition-all duration-200 hover:-translate-y-1"
+              style={{
+                background: 'var(--s1)',
+                border: '1px solid var(--line)',
+                boxShadow: 'var(--sh)',
+                backdropFilter: 'blur(10px) saturate(150%)',
+              }}
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-foreground">{item.name}</h3>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <h3 className="text-sm font-bold" style={{ color: 'var(--ink)' }}>{item.name}</h3>
+                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--mut)' }}>
                     {t('feeding.cost_estimate', { price: item.unitCostPerKg })}
                   </p>
                 </div>
 
                 <div className="flex items-center space-x-2 rtl:space-x-reverse">
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      isLow
-                        ? 'bg-destructive/15 text-destructive animate-pulse'
-                        : 'bg-success/15 text-success'
-                    }`}
+                    className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                    style={{
+                      background: isLow ? 'rgba(239, 68, 68, 0.13)' : 'rgba(34, 197, 94, 0.13)',
+                      color: isLow ? '#EF4444' : '#22C55E',
+                    }}
                   >
                     {(item.quantityKg || 0) <= (item.minThresholdKg || 0) ? t('feeding.stock_critical') : t('feeding.stock_available')}
                   </span>
                   <button
                     onClick={() => handleDeleteFeed(item.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer"
+                    className="opacity-0 group-hover:opacity-100 p-1 transition-opacity cursor-pointer"
+                    style={{ color: 'var(--mut)' }}
                     title={t('feeding.delete_feed_title')}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -328,24 +375,25 @@ export const FeedingView: React.FC = () => {
               {/* Progress Bar */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <span className="font-bold text-foreground tabular-nums text-base">
+                  <span className="font-bold tabular-nums text-base" style={{ color: 'var(--ink)' }}>
                     {item.quantityKg.toLocaleString()} {t('common.kg')}
                   </span>
-                  <span className="text-muted-foreground text-[11px]">
+                  <span className="text-[11px]" style={{ color: 'var(--mut)' }}>
                     {t('feeding.min_threshold', { value: item.minThresholdKg })}
                   </span>
                 </div>
-                <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+                <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'var(--s2)' }}>
                   <div
-                    className={`h-full transition-all duration-300 ${
-                      isLow ? 'bg-destructive' : 'bg-warning'
-                    }`}
-                    style={{ width: `${percent}%` }}
+                    className="h-full transition-all duration-300"
+                    style={{
+                      width: `${percent}%`,
+                      background: isLow ? '#EF4444' : '#F59E0B',
+                    }}
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
+              <div className="pt-3 flex items-center justify-between text-xs" style={{ borderTop: '1px solid var(--line)', color: 'var(--mut)' }}>
                 <span className="text-[11px]">{t('feeding.last_entry', { date: item.lastRestocked })}</span>
                 <button
                   onClick={() => {
@@ -353,7 +401,8 @@ export const FeedingView: React.FC = () => {
                     setModalMode('consume');
                     setIsStockModalOpen(true);
                   }}
-                  className="text-primary hover:underline font-semibold cursor-pointer text-xs"
+                  className="font-semibold cursor-pointer text-xs"
+                  style={{ color: 'var(--ac)' }}
                 >
                   {t('feeding.distribute_ration')}
                 </button>
@@ -365,18 +414,29 @@ export const FeedingView: React.FC = () => {
 
       {/* MODAL 1: SORTIE RATION OU ENTRÉE STOCK */}
       {isStockModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="text-sm font-bold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-                <Wheat className="w-4 h-4 text-warning" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)' }}>
+          <div 
+            className="w-full max-w-md overflow-hidden transition-all duration-200"
+            style={{
+              background: 'var(--s1)',
+              border: '1px solid var(--line)',
+              borderRadius: '1.125rem',
+              boxShadow: 'var(--sh)',
+            }}
+          >
+            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--line)' }}>
+              <h3 className="text-sm font-bold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+                <span style={{ color: 'var(--ac)' }}>
+                  <Wheat className="w-4 h-4" />
+                </span>
                 <span>
                   {modalMode === 'add' ? t('feeding.restock_title') : t('feeding.distribute_title')}
                 </span>
               </h3>
               <button
                 onClick={() => setIsStockModalOpen(false)}
-                className="p-1 rounded-md text-muted-foreground hover:bg-accent"
+                className="p-1 rounded-md transition-colors"
+                style={{ color: 'var(--mut)' }}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -384,24 +444,31 @@ export const FeedingView: React.FC = () => {
 
             <form onSubmit={handleUpdateStock} className="p-4 space-y-4">
               {formError && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-                  <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-red-500">{formError}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'rgba(239, 68, 68, 0.13)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <X className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#EF4444' }} />
+                  <p className="text-xs" style={{ color: '#EF4444' }}>{formError}</p>
                 </div>
               )}
 
               {formSuccess && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-emerald-500">{t('feeding.stock_updated_success')}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'var(--acs)', border: '1px solid var(--acs)' }}>
+                  <Check className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--ac)' }} />
+                  <p className="text-xs" style={{ color: 'var(--ac)' }}>{t('feeding.stock_updated_success')}</p>
                 </div>
               )}
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('feeding.feed_type_label')}
                 </label>
                 <select
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={selectedFeedId || ''}
                   onChange={(e) => setSelectedFeedId(e.target.value || null)}
                 >
@@ -414,7 +481,7 @@ export const FeedingView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {modalMode === 'add' ? t('feeding.quantity_added') : t('feeding.quantity_consumed')}
                 </label>
                 <input
@@ -422,28 +489,45 @@ export const FeedingView: React.FC = () => {
                   min="1"
                   step="5"
                   required
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary font-bold tabular-nums text-sm"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all font-bold tabular-nums text-sm"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={quantityInput}
                   onChange={(e) => setQuantityInput(parseFloat(e.target.value) || 0)}
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2 border-t border-border">
+              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2" style={{ borderTop: '1px solid var(--line)' }}>
                 <button
                   type="button"
                   onClick={() => setIsStockModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-accent cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
+                  style={{
+                    border: '1px solid var(--line)',
+                    color: 'var(--mut)',
+                    background: 'var(--s1)',
+                  }}
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={formLoading}
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2 rounded-xl text-xs font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                    color: 'var(--btx)',
+                    boxShadow: '0 6px 18px -6px var(--ac)',
+                  }}
                 >
                   {formLoading ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor: 'rgba(255, 255, 255, 0.3)', borderTopColor: '#fff' }} />
                       <span>{t('common.saving')}</span>
                     </>
                   ) : (
@@ -461,16 +545,27 @@ export const FeedingView: React.FC = () => {
 
       {/* MODAL 2: CRÉER UN ALIMENT PERSONNALISÉ (ÉCRITURE LIBRE) */}
       {isNewFeedModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="text-sm font-bold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-                <Sparkles className="w-4 h-4 text-primary" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)' }}>
+          <div 
+            className="w-full max-w-md overflow-hidden transition-all duration-200"
+            style={{
+              background: 'var(--s1)',
+              border: '1px solid var(--line)',
+              borderRadius: '1.125rem',
+              boxShadow: 'var(--sh)',
+            }}
+          >
+            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--line)' }}>
+              <h3 className="text-sm font-bold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+                <span style={{ color: 'var(--ac)' }}>
+                  <Sparkles className="w-4 h-4" />
+                </span>
                 <span>{t('feeding.create_custom_title')}</span>
               </h3>
               <button
                 onClick={() => setIsNewFeedModalOpen(false)}
-                className="p-1 rounded-md text-muted-foreground hover:bg-accent"
+                className="p-1 rounded-md transition-colors"
+                style={{ color: 'var(--mut)' }}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -478,27 +573,34 @@ export const FeedingView: React.FC = () => {
 
             <form onSubmit={handleCreateNewFeed} className="p-4 space-y-4">
               {formError && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-                  <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-red-500">{formError}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'rgba(239, 68, 68, 0.13)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <X className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#EF4444' }} />
+                  <p className="text-xs" style={{ color: '#EF4444' }}>{formError}</p>
                 </div>
               )}
 
               {formSuccess && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-emerald-500">{t('feeding.feed_created_success')}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'var(--acs)', border: '1px solid var(--acs)' }}>
+                  <Check className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--ac)' }} />
+                  <p className="text-xs" style={{ color: 'var(--ac)' }}>{t('feeding.feed_created_success')}</p>
                 </div>
               )}
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('feeding.feed_name_label')}
                 </label>
                 <input
                   type="text"
                   required
                   placeholder={t('feeding.feed_name_placeholder')}
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={newFeedForm.name}
                   onChange={(e) => setNewFeedForm({ ...newFeedForm, name: e.target.value })}
                   autoFocus
@@ -507,28 +609,42 @@ export const FeedingView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('feeding.initial_stock')}
                   </label>
                   <input
                     type="number"
                     min="0"
                     step="10"
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary tabular-nums"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all tabular-nums"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={newFeedForm.quantityKg}
                     onChange={(e) => setNewFeedForm({ ...newFeedForm, quantityKg: parseFloat(e.target.value) || 0 })}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('feeding.price_per_kg')}
                   </label>
                   <input
                     type="number"
                     min="0"
                     step="0.1"
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary tabular-nums"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all tabular-nums"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={newFeedForm.unitCostPerKg}
                     onChange={(e) => setNewFeedForm({ ...newFeedForm, unitCostPerKg: parseFloat(e.target.value) || 0 })}
                   />
@@ -536,38 +652,55 @@ export const FeedingView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('feeding.stock_alert_threshold')}
                 </label>
                 <input
                   type="number"
                   min="10"
                   step="10"
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary tabular-nums"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all tabular-nums"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={newFeedForm.minThresholdKg}
                   onChange={(e) => setNewFeedForm({ ...newFeedForm, minThresholdKg: parseFloat(e.target.value) || 0 })}
                 />
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-[10px] mt-1" style={{ color: 'var(--mut)' }}>
                   {t('feeding.alert_explanation')}
                 </p>
               </div>
 
-              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2 border-t border-border">
+              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2" style={{ borderTop: '1px solid var(--line)' }}>
                 <button
                   type="button"
                   onClick={() => setIsNewFeedModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-accent cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
+                  style={{
+                    border: '1px solid var(--line)',
+                    color: 'var(--mut)',
+                    background: 'var(--s1)',
+                  }}
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={formLoading}
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2 rounded-xl text-xs font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                    color: 'var(--btx)',
+                    boxShadow: '0 6px 18px -6px var(--ac)',
+                  }}
                 >
                   {formLoading ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor: 'rgba(255, 255, 255, 0.3)', borderTopColor: '#fff' }} />
                       <span>{t('common.saving')}</span>
                     </>
                   ) : (
