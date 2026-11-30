@@ -1,7 +1,7 @@
 // Web API - uses Supabase when running in web mode
 // When running in Electron, the true SQLite IPC api from preload.ts is used automatically.
 
-import { getSupabaseClient } from '../services/db';
+import { getSupabaseClient, toDbFarmSettings, fromDbFarmSettings } from '../services/db';
 
 const supabase = getSupabaseClient();
 
@@ -191,10 +191,15 @@ export function setupBrowserFallbackApi() {
       // --- SETTINGS & BACKUP ---
       getFarmSettings: async () => {
         const { data } = await supabase.from('farm_settings').select('*').single();
+        if (data) {
+          const formData = fromDbFarmSettings(data);
+          return { success: true, data: { ...data, ...formData } };
+        }
         return { success: true, data };
       },
       updateFarmSettings: async (data: any) => {
-        const { data: result, error } = await supabase.from('farm_settings').upsert(data).select().single();
+        const dbData = toDbFarmSettings(data);
+        const { data: result, error } = await supabase.from('farm_settings').upsert(dbData).select().single();
         if (error) return { success: false, error: error.message };
         return { success: true, data: result };
       },

@@ -49,13 +49,18 @@ export const SettingsView: React.FC = () => {
         const res = await window.api.getFarmSettings();
         if (res.success && res.data) {
           setFormData({
-            farmName: res.data.farmName || res.data.farm_name || '',
-            ownerName: res.data.ownerName || res.data.owner_name || '',
+            farmName: res.data.farmName || '',
+            ownerName: res.data.ownerName || '',
             location: res.data.location || '',
             phone: res.data.phone || '',
-            registrationNumber: res.data.registrationNumber || res.data.registration_number || '',
+            registrationNumber: res.data.registrationNumber || '',
             language: res.data.language || 'fr',
             currency: res.data.currency || 'MAD',
+          });
+          setNotificationSettings({
+            whatsappEnabled: res.data.whatsappEnabled || false,
+            whatsappNumber: res.data.whatsappNumber || '',
+            whatsappDailySummaryTime: res.data.whatsappDailySummaryTime || '20:00',
           });
         }
       }

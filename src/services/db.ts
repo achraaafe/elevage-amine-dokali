@@ -190,12 +190,62 @@ export interface FarmSettings {
   registration_number: string;
   language: string;
   theme: string;
+  currency: string;
   telegram_bot_token?: string;
   telegram_chat_id?: string;
   telegram_notifications_enabled: boolean;
   telegram_daily_summary_time: string;
+  whatsapp_number?: string;
+  whatsapp_enabled: boolean;
+  whatsapp_daily_summary_time: string;
+  whatsapp_last_summary_date?: string;
   created_at: string;
   updated_at: string;
+}
+
+// Frontend form data (camelCase)
+export interface FarmSettingsFormData {
+  farmName: string;
+  ownerName: string;
+  location: string;
+  phone: string;
+  registrationNumber: string;
+  language: string;
+  currency: string;
+  whatsappNumber?: string;
+  whatsappEnabled: boolean;
+  whatsappDailySummaryTime: string;
+}
+
+// Mapping functions: camelCase (frontend) <-> snake_case (database)
+export function toDbFarmSettings(formData: FarmSettingsFormData): Partial<FarmSettings> {
+  return {
+    farm_name: formData.farmName,
+    owner_name: formData.ownerName,
+    location: formData.location,
+    phone: formData.phone,
+    registration_number: formData.registrationNumber,
+    language: formData.language,
+    currency: formData.currency,
+    whatsapp_number: formData.whatsappNumber,
+    whatsapp_enabled: formData.whatsappEnabled,
+    whatsapp_daily_summary_time: formData.whatsappDailySummaryTime,
+  };
+}
+
+export function fromDbFarmSettings(dbSettings: FarmSettings): FarmSettingsFormData {
+  return {
+    farmName: dbSettings.farm_name,
+    ownerName: dbSettings.owner_name,
+    location: dbSettings.location,
+    phone: dbSettings.phone,
+    registrationNumber: dbSettings.registration_number,
+    language: dbSettings.language,
+    currency: dbSettings.currency || 'MAD',
+    whatsappNumber: dbSettings.whatsapp_number,
+    whatsappEnabled: dbSettings.whatsapp_enabled,
+    whatsappDailySummaryTime: dbSettings.whatsapp_daily_summary_time || '20:00',
+  };
 }
 
 // ============================================
