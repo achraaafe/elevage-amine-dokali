@@ -137,57 +137,82 @@ export const SettingsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl animate-in">
       <div>
-        <h2 className="text-xl font-bold tracking-tight text-foreground">
+        <h2 className="text-xl font-bold tracking-tight" style={{ color: 'var(--ink)' }}>
           {t('nav.settings')}
         </h2>
-        <p className="text-xs text-muted-foreground mt-0.5">
+        <p className="text-xs mt-0.5" style={{ color: 'var(--mut)' }}>
           {t('settings.page_subtitle')}
         </p>
       </div>
 
       {/* Farm Information Card */}
-      <div className="bg-card border border-border rounded-xl p-6 shadow-xs">
-        <h3 className="text-sm font-bold text-foreground mb-4 flex items-center space-x-2 rtl:space-x-reverse">
-          <Building className="w-4 h-4 text-primary" />
+      <div 
+        className="p-6 transition-all duration-200 hover:-translate-y-1"
+        style={{
+          background: 'var(--s1)',
+          border: '1px solid var(--line)',
+          borderRadius: '1.125rem',
+          boxShadow: 'var(--sh)',
+          backdropFilter: 'blur(10px) saturate(150%)',
+        }}
+      >
+        <h3 className="text-sm font-bold mb-4 flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+          <span style={{ color: 'var(--ac)' }}>
+            <Building className="w-4 h-4" />
+          </span>
           <span>{t('settings.farm_id_title')}</span>
         </h3>
 
         <form onSubmit={handleSaveSettings} className="space-y-4">
           {formError && (
-            <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-              <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-              <p className="text-xs text-red-500">{formError}</p>
+            <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'rgba(239, 68, 68, 0.13)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+              <X className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#EF4444' }} />
+              <p className="text-xs" style={{ color: '#EF4444' }}>{formError}</p>
             </div>
           )}
 
           {formSuccess && (
-            <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-              <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-              <p className="text-xs text-emerald-500">{t('settings.save_success')}</p>
+            <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'var(--acs)', border: '1px solid var(--acs)' }}>
+              <Check className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--ac)' }} />
+              <p className="text-xs" style={{ color: 'var(--ac)' }}>{t('settings.save_success')}</p>
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+              <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                 {t('settings.farm_name_label')}
               </label>
               <input
                 type="text"
-                className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                style={{
+                  background: 'var(--s1)',
+                  border: '1px solid var(--line)',
+                  borderRadius: '0.75rem',
+                  padding: '0.5625rem 0.8125rem',
+                  color: 'var(--ink)',
+                }}
                 value={formData.farmName}
                 onChange={(e) => setFormData({ ...formData, farmName: e.target.value })}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+              <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                 {t('settings.owner_label')}
               </label>
               <input
                 type="text"
-                className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                style={{
+                  background: 'var(--s1)',
+                  border: '1px solid var(--line)',
+                  borderRadius: '0.75rem',
+                  padding: '0.5625rem 0.8125rem',
+                  color: 'var(--ink)',
+                }}
                 value={formData.ownerName}
                 onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
               />
@@ -196,45 +221,66 @@ export const SettingsView: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+              <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                 {t('settings.location_label')}
               </label>
               <input
                 type="text"
-                className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                style={{
+                  background: 'var(--s1)',
+                  border: '1px solid var(--line)',
+                  borderRadius: '0.75rem',
+                  padding: '0.5625rem 0.8125rem',
+                  color: 'var(--ink)',
+                }}
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+              <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                 {t('settings.phone_label')}
               </label>
               <input
                 type="text"
-                className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                style={{
+                  background: 'var(--s1)',
+                  border: '1px solid var(--line)',
+                  borderRadius: '0.75rem',
+                  padding: '0.5625rem 0.8125rem',
+                  color: 'var(--ink)',
+                }}
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+              <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                 {t('settings.registration_label')}
               </label>
               <input
                 type="text"
-                className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                style={{
+                  background: 'var(--s1)',
+                  border: '1px solid var(--line)',
+                  borderRadius: '0.75rem',
+                  padding: '0.5625rem 0.8125rem',
+                  color: 'var(--ink)',
+                }}
                 value={formData.registrationNumber}
                 onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-border">
+          <div className="flex items-center justify-between pt-3" style={{ borderTop: '1px solid var(--line)' }}>
             {isSaved && (
-              <span className="text-xs text-success font-medium flex items-center space-x-1 rtl:space-x-reverse">
+              <span className="text-xs font-medium flex items-center space-x-1 rtl:space-x-reverse" style={{ color: 'var(--ac)' }}>
                 <Check className="w-3.5 h-3.5" />
                 <span>{t('settings.settings_saved')}</span>
               </span>
@@ -244,11 +290,16 @@ export const SettingsView: React.FC = () => {
             <button
               type="submit"
               disabled={formLoading}
-              className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+              className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2 rounded-xl text-xs font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+              style={{
+                background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                color: 'var(--btx)',
+                boxShadow: '0 6px 18px -6px var(--ac)',
+              }}
             >
               {formLoading ? (
                 <>
-                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor: 'rgba(255, 255, 255, 0.3)', borderTopColor: '#fff' }} />
                   <span>{t('common.saving')}</span>
                 </>
               ) : (
@@ -263,78 +314,111 @@ export const SettingsView: React.FC = () => {
       </div>
 
       {/* Backup and Data Safety Card */}
-      <div className="bg-card border border-border rounded-xl p-6 shadow-xs">
-        <h3 className="text-sm font-bold text-foreground mb-2 flex items-center space-x-2 rtl:space-x-reverse">
-          <Database className="w-4 h-4 text-primary" />
+      <div 
+        className="p-6 transition-all duration-200 hover:-translate-y-1"
+        style={{
+          background: 'var(--s1)',
+          border: '1px solid var(--line)',
+          borderRadius: '1.125rem',
+          boxShadow: 'var(--sh)',
+          backdropFilter: 'blur(10px) saturate(150%)',
+        }}
+      >
+        <h3 className="text-sm font-bold mb-2 flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+          <span style={{ color: 'var(--ac)' }}>
+            <Database className="w-4 h-4" />
+          </span>
           <span>{t('nav.backup')}</span>
         </h3>
-        <p className="text-xs text-muted-foreground mb-4">
+        <p className="text-xs mb-4" style={{ color: 'var(--mut)' }}>
           {t('settings.backup_description')}
         </p>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
           <button
             onClick={handleBackup}
-            className="flex items-center space-x-2 rtl:space-x-reverse bg-accent hover:bg-accent/80 border border-border px-4 py-2 rounded-lg text-xs font-semibold text-foreground transition-colors cursor-pointer"
+            className="flex items-center space-x-2 rtl:space-x-reverse px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+            style={{
+              background: 'var(--s2)',
+              border: '1px solid var(--line)',
+              color: 'var(--ink)',
+            }}
           >
-            <Download className="w-4 h-4 text-primary" />
+            <Download className="w-4 h-4" style={{ color: 'var(--ac)' }} />
             <span>{t('settings.create_backup')}</span>
           </button>
         </div>
 
         {backupMessage && (
-          <div className="mt-3 p-3 rounded-lg bg-accent/60 border border-border text-xs text-foreground font-mono">
+          <div className="mt-3 p-3 rounded-lg text-xs font-mono" style={{ background: 'var(--s2)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
             {backupMessage}
           </div>
         )}
       </div>
 
       {/* Telegram Notifications Card */}
-      <div className="bg-card border border-border rounded-xl p-6 shadow-xs">
-        <h3 className="text-sm font-bold text-foreground mb-2 flex items-center space-x-2 rtl:space-x-reverse">
-          <Bell className="w-4 h-4 text-primary" />
+      <div 
+        className="p-6 transition-all duration-200 hover:-translate-y-1"
+        style={{
+          background: 'var(--s1)',
+          border: '1px solid var(--line)',
+          borderRadius: '1.125rem',
+          boxShadow: 'var(--sh)',
+          backdropFilter: 'blur(10px) saturate(150%)',
+        }}
+      >
+        <h3 className="text-sm font-bold mb-2 flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+          <span style={{ color: 'var(--ac)' }}>
+            <Bell className="w-4 h-4" />
+          </span>
           <span>{t('settings.telegram_title')}</span>
         </h3>
-        <p className="text-xs text-muted-foreground mb-4">
+        <p className="text-xs mb-4" style={{ color: 'var(--mut)' }}>
           {t('settings.telegram_description')}
         </p>
 
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <label className="text-xs font-semibold text-foreground">{t('settings.enable_notifications')}</label>
-              <p className="text-[10px] text-muted-foreground">{t('settings.notifications_subtitle')}</p>
+              <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>{t('settings.enable_notifications')}</label>
+              <p className="text-[10px]" style={{ color: 'var(--mut)' }}>{t('settings.notifications_subtitle')}</p>
             </div>
             <button
               onClick={() => setNotificationSettings({
                 ...notificationSettings,
                 telegramNotificationsEnabled: !notificationSettings.telegramNotificationsEnabled
               })}
-              className={`w-12 h-6 rounded-full transition-colors ${
-                notificationSettings.telegramNotificationsEnabled
-                  ? 'bg-primary'
-                  : 'bg-muted'
-              }`}
+              className="w-12 h-6 rounded-full transition-colors cursor-pointer"
+              style={{
+                background: notificationSettings.telegramNotificationsEnabled ? 'var(--ac)' : 'var(--s2)',
+              }}
             >
               <div
-                className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
-                  notificationSettings.telegramNotificationsEnabled
-                    ? 'translate-x-6'
-                    : 'translate-x-0.5'
-                }`}
+                className="w-5 h-5 rounded-full shadow-sm transition-transform"
+                style={{
+                  background: '#fff',
+                  transform: notificationSettings.telegramNotificationsEnabled ? 'translateX(1.5rem)' : 'translateX(0.125rem)',
+                }}
               />
             </button>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-              <Clock className="w-3.5 h-3.5" />
+            <label className="text-xs font-semibold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+              <Clock className="w-3.5 h-3.5" style={{ color: 'var(--ac)' }} />
               <span>{t('settings.daily_summary_time')}</span>
             </label>
-            <p className="text-[10px] text-muted-foreground mb-2">{t('settings.daily_summary_hint')}</p>
+            <p className="text-[10px] mb-2" style={{ color: 'var(--mut)' }}>{t('settings.daily_summary_hint')}</p>
             <input
               type="time"
-              className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+              className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+              style={{
+                background: 'var(--s1)',
+                border: '1px solid var(--line)',
+                borderRadius: '0.75rem',
+                padding: '0.5625rem 0.8125rem',
+                color: 'var(--ink)',
+              }}
               value={notificationSettings.telegramDailySummaryTime}
               onChange={(e) => setNotificationSettings({
                 ...notificationSettings,
@@ -345,18 +429,23 @@ export const SettingsView: React.FC = () => {
 
           <button
             onClick={handleTestTelegram}
-            className="flex items-center space-x-2 rtl:space-x-reverse bg-accent hover:bg-accent/80 border border-border px-4 py-2 rounded-lg text-xs font-semibold text-foreground transition-colors cursor-pointer"
+            className="flex items-center space-x-2 rtl:space-x-reverse px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+            style={{
+              background: 'var(--s2)',
+              border: '1px solid var(--line)',
+              color: 'var(--ink)',
+            }}
           >
-            <Send className="w-4 h-4 text-primary" />
+            <Send className="w-4 h-4" style={{ color: 'var(--ac)' }} />
             <span>{t('settings.send_test')}</span>
           </button>
 
           {testMessageResult && (
-            <div className={`mt-3 p-3 rounded-lg border text-xs ${
-              testMessageResult.includes('succès')
-                ? 'bg-success/10 border-success/20 text-success'
-                : 'bg-destructive/10 border-destructive/20 text-destructive'
-            }`}>
+            <div className="mt-3 p-3 rounded-lg border text-xs" style={{
+              background: testMessageResult.includes('succès') ? 'var(--acs)' : 'rgba(239, 68, 68, 0.13)',
+              borderColor: testMessageResult.includes('succès') ? 'var(--acs)' : 'rgba(239, 68, 68, 0.2)',
+              color: testMessageResult.includes('succès') ? 'var(--ac)' : '#EF4444',
+            }}>
               {testMessageResult}
             </div>
           )}
