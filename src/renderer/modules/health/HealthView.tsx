@@ -222,15 +222,17 @@ export const HealthView: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-slideUp">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight gradient-text flex items-center space-x-2 rtl:space-x-reverse">
-            <Stethoscope className="w-5 h-5 text-indigo-500" />
+          <h2 className="text-2xl font-bold tracking-tight flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+            <span style={{ color: 'var(--ac)' }}>
+              <Stethoscope className="w-5 h-5" />
+            </span>
             <span>{t('health.title')}</span>
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs mt-0.5" style={{ color: 'var(--mut)' }}>
             {t('health.subtitle')}
           </p>
         </div>
@@ -238,14 +240,24 @@ export const HealthView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsCampaignModalOpen(true)}
-            className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:from-indigo-600 hover:to-purple-600 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all hover:scale-105 cursor-pointer"
+            style={{
+              background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+              color: 'var(--btx)',
+              boxShadow: '0 6px 18px -6px var(--ac)',
+            }}
           >
             <Users className="w-3.5 h-3.5" />
             <span>{t('health.launch_campaign')}</span>
           </button>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-emerald-500 to-teal-500 text-white hover:from-emerald-600 hover:to-teal-600 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/25 cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all hover:scale-105 cursor-pointer"
+            style={{
+              background: 'var(--acs)',
+              border: '1px solid var(--acs)',
+              color: 'var(--ac)',
+            }}
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{t('health.individual_care')}</span>
@@ -254,25 +266,25 @@ export const HealthView: React.FC = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center space-x-2 rtl:space-x-reverse border-b border-border/50 pb-2 text-xs animate-slideIn" style={{ animationDelay: '100ms' }}>
+      <div className="flex items-center space-x-2 rtl:space-x-reverse pb-2 text-xs" style={{ borderBottom: '1px solid var(--line)' }}>
         <button
           onClick={() => setActiveTab('campaigns')}
-          className={`px-4 py-2 rounded-xl font-medium transition-all cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse ${
-            activeTab === 'campaigns'
-              ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md'
-              : 'text-muted-foreground hover:bg-accent/50'
-          }`}
+          className="px-4 py-2 rounded-xl font-medium transition-all cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse"
+          style={{
+            background: activeTab === 'campaigns' ? 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))' : 'transparent',
+            color: activeTab === 'campaigns' ? 'var(--btx)' : 'var(--mut)',
+          }}
         >
           <Users className="w-3.5 h-3.5" />
           <span>{t('health.collective_followup')} ({campaigns.length})</span>
         </button>
         <button
           onClick={() => setActiveTab('individual')}
-          className={`px-4 py-2 rounded-xl font-medium transition-all cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse ${
-            activeTab === 'individual'
-              ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md'
-              : 'text-muted-foreground hover:bg-accent/50'
-          }`}
+          className="px-4 py-2 rounded-xl font-medium transition-all cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse"
+          style={{
+            background: activeTab === 'individual' ? 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))' : 'transparent',
+            color: activeTab === 'individual' ? 'var(--btx)' : 'var(--mut)',
+          }}
         >
           <Stethoscope className="w-3.5 h-3.5" />
           <span>{t('health.individual_followup')} ({treatments.length})</span>
@@ -281,12 +293,20 @@ export const HealthView: React.FC = () => {
 
       {/* TAB 1: CAMPAGNES COLLECTIVES & CONTROLE DES RAPPELS */}
       {activeTab === 'campaigns' && (
-        <div className="space-y-6 animate-slideIn" style={{ animationDelay: '200ms' }}>
+        <div className="space-y-6">
           {campaigns.length === 0 ? (
-            <div className="bg-card border border-border/50 rounded-2xl p-12 text-center text-muted-foreground shadow-md">
-              <Users className="w-10 h-10 mx-auto mb-2 opacity-30 text-indigo-500" />
-              <p className="font-semibold text-sm">{t('health.no_campaigns')}</p>
-              <p className="text-xs mt-1">
+            <div 
+              className="p-12 text-center rounded-2xl"
+              style={{
+                background: 'var(--s1)',
+                border: '1px solid var(--line)',
+                boxShadow: 'var(--sh)',
+                backdropFilter: 'blur(10px) saturate(150%)',
+              }}
+            >
+              <Users className="w-10 h-10 mx-auto mb-2 opacity-30" style={{ color: 'var(--ac)' }} />
+              <p className="font-semibold text-sm" style={{ color: 'var(--ink)' }}>{t('health.no_campaigns')}</p>
+              <p className="text-xs mt-1" style={{ color: 'var(--mut)' }}>
                 {t('health.no_campaigns_hint')}
               </p>
             </div>
@@ -303,26 +323,31 @@ export const HealthView: React.FC = () => {
               return (
                 <div
                   key={camp.id}
-                  className="bg-card border border-border/50 rounded-2xl p-5 shadow-md card-hover space-y-5 animate-slideIn"
-                  style={{ animationDelay: `${300 + idx * 50}ms` }}
+                  className="p-5 rounded-2xl transition-all duration-200 hover:-translate-y-1 space-y-5"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    boxShadow: 'var(--sh)',
+                    backdropFilter: 'blur(10px) saturate(150%)',
+                  }}
                 >
                   {/* Campaign Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center space-x-2 rtl:space-x-reverse">
-                        <h3 className="text-base font-bold text-foreground">{camp.name}</h3>
+                        <h3 className="text-base font-bold" style={{ color: 'var(--ink)' }}>{camp.name}</h3>
                         <span
-                          className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                            isComplete
-                              ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                              : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
-                          }`}
+                          className="text-[10px] font-bold px-2.5 py-1 rounded-full"
+                          style={{
+                            background: isComplete ? 'var(--acs)' : 'rgba(245, 158, 11, 0.13)',
+                            color: isComplete ? 'var(--ac)' : '#F59E0B',
+                          }}
                         >
                           {isComplete ? t('health.flock_treated') : `${treatedCount}/${totalActive} ${t('health.treated')}`}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {t('health.administered_on')} <strong className="text-foreground">{camp.dateAdministered}</strong> | {t('health.dosage_label')} {camp.dosage}
+                      <p className="text-xs mt-0.5" style={{ color: 'var(--mut)' }}>
+                        {t('health.administered_on')} <strong style={{ color: 'var(--ink)' }}>{camp.dateAdministered}</strong> | {t('health.dosage_label')} {camp.dosage}
                       </p>
                     </div>
 
@@ -330,7 +355,8 @@ export const HealthView: React.FC = () => {
                     <div className="flex items-center space-x-2 rtl:space-x-reverse">
                       <button
                         onClick={() => handleDeleteCampaign(camp.id)}
-                        className="p-1.5 text-muted-foreground hover:text-red-500 transition-colors cursor-pointer hover:scale-110"
+                        className="p-1.5 transition-colors cursor-pointer hover:scale-110"
+                        style={{ color: 'var(--mut)' }}
                         title={t('health.delete')}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -339,18 +365,19 @@ export const HealthView: React.FC = () => {
 
                     {/* Rappel Countdown Badge */}
                     <div
-                      className={`flex items-center space-x-2 rtl:space-x-reverse p-3 rounded-xl border ${
-                        isRappelNear
-                          ? 'bg-red-500/10 border-red-500/30 text-red-500 animate-pulse'
-                          : 'bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border-indigo-500/20 text-foreground'
-                      }`}
+                      className="flex items-center space-x-2 rtl:space-x-reverse p-3 rounded-xl border"
+                      style={{
+                        background: isRappelNear ? 'rgba(239, 68, 68, 0.13)' : 'var(--acs)',
+                        borderColor: isRappelNear ? 'rgba(239, 68, 68, 0.2)' : 'var(--acs)',
+                        color: isRappelNear ? '#EF4444' : 'var(--ink)',
+                      }}
                     >
-                      <BellRing className="w-4 h-4 text-indigo-500 shrink-0" />
+                      <BellRing className="w-4 h-4 shrink-0" style={{ color: isRappelNear ? '#EF4444' : 'var(--ac)' }} />
                       <div className="text-xs">
                         <span className="font-bold block">
                           {t('health.reminder_date_label')} {camp.rappelDate}
                         </span>
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-[11px]" style={{ color: 'var(--mut)' }}>
                           {daysToRappel <= 0
                             ? t('health.reminder_today')
                             : t('health.days_before_reminder', { days: daysToRappel })}
@@ -362,22 +389,23 @@ export const HealthView: React.FC = () => {
                   {/* Progress Bar of Treated Animals */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs font-semibold">
-                      <span>{t('health.herd_progress', { treated: treatedCount, total: totalActive })}</span>
-                      <span className="tabular-nums font-bold text-indigo-500">{percentage}%</span>
+                      <span style={{ color: 'var(--ink)' }}>{t('health.herd_progress', { treated: treatedCount, total: totalActive })}</span>
+                      <span className="tabular-nums font-bold" style={{ color: 'var(--ac)' }}>{percentage}%</span>
                     </div>
-                    <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div className="w-full h-2.5 rounded-full overflow-hidden" style={{ background: 'var(--s2)' }}>
                       <div
-                        className={`h-full transition-all duration-300 ${
-                          isComplete ? 'bg-gradient-to-r from-emerald-500 to-teal-500' : 'bg-gradient-to-r from-indigo-500 to-purple-500'
-                        }`}
-                        style={{ width: `${percentage}%` }}
+                        className="h-full transition-all duration-300"
+                        style={{
+                          width: `${percentage}%`,
+                          background: isComplete ? 'linear-gradient(90deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))' : 'linear-gradient(90deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                        }}
                       />
                     </div>
                   </div>
 
                   {/* Detailed Checklist: Traité vs Non Traité */}
-                  <div className="pt-3 border-t border-border">
-                    <h4 className="text-xs font-bold text-muted-foreground uppercase mb-2">
+                  <div className="pt-3" style={{ borderTop: '1px solid var(--line)' }}>
+                    <h4 className="text-xs font-bold uppercase mb-2" style={{ color: 'var(--mut)' }}>
                       {t('health.animal_control')}
                     </h4>
 
@@ -389,25 +417,26 @@ export const HealthView: React.FC = () => {
                         return (
                           <div
                             key={animal.id}
-                            className={`p-2 rounded-lg border text-xs flex items-center justify-between transition-colors ${
-                              isTreated
-                                ? 'bg-success/5 border-success/30 text-foreground'
-                                : 'bg-destructive/5 border-destructive/30 text-destructive'
-                            }`}
+                            className="p-2 rounded-lg border text-xs flex items-center justify-between transition-colors"
+                            style={{
+                              background: isTreated ? 'var(--acs)' : 'rgba(239, 68, 68, 0.05)',
+                              borderColor: isTreated ? 'var(--acs)' : 'rgba(239, 68, 68, 0.2)',
+                              color: isTreated ? 'var(--ink)' : '#EF4444',
+                            }}
                           >
                             <div className="truncate">
                               <span className="font-mono font-bold block truncate">
                                 {animal.tagNumber}
                               </span>
-                              <span className="text-[10px] text-muted-foreground block truncate">
+                              <span className="text-[10px] block truncate" style={{ color: 'var(--mut)' }}>
                                 {animal.name || (animal.sex === 'M' ? t('health.ram') : t('health.ewe'))}
                               </span>
                             </div>
 
                             {isTreated ? (
-                              <CheckCircle2 className="w-4 h-4 text-success shrink-0 ms-1" />
+                              <CheckCircle2 className="w-4 h-4 shrink-0 ms-1" style={{ color: 'var(--ac)' }} />
                             ) : (
-                              <XCircle className="w-4 h-4 text-destructive shrink-0 ms-1" />
+                              <XCircle className="w-4 h-4 shrink-0 ms-1" style={{ color: '#EF4444' }} />
                             )}
                           </div>
                         );
@@ -423,31 +452,39 @@ export const HealthView: React.FC = () => {
 
       {/* TAB 2: SOINS INDIVIDUELS HISTORIQUE */}
       {activeTab === 'individual' && (
-        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
-          <div className="p-4 border-b border-border">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div 
+          className="rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-1"
+          style={{
+            background: 'var(--s1)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--sh)',
+            backdropFilter: 'blur(10px) saturate(150%)',
+          }}
+        >
+          <div className="p-4" style={{ borderBottom: '1px solid var(--line)' }}>
+            <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--mut)' }}>
               {t('health.individual_history')}
             </h3>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-start text-xs">
-              <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium uppercase tracking-wider text-[11px]">
+              <thead style={{ background: 'var(--acs)', borderBottom: '1px solid var(--line)' }}>
                 <tr>
-                  <th className="px-4 py-3 text-start">{t('health.table_date')}</th>
-                  <th className="px-4 py-3 text-start">{t('health.table_animal')}</th>
-                  <th className="px-4 py-3 text-start">{t('health.table_medication')}</th>
-                  <th className="px-4 py-3 text-start">{t('health.table_dosage')}</th>
-                  <th className="px-4 py-3 text-start">{t('health.table_withdrawal')}</th>
-                  <th className="px-4 py-3 text-start">{t('health.table_notes')}</th>
-                  <th className="px-4 py-3 text-end">{t('health.table_cost')}</th>
-                  <th className="px-4 py-3 text-center">{t('health.table_actions')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('health.table_date')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('health.table_animal')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('health.table_medication')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('health.table_dosage')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('health.table_withdrawal')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('health.table_notes')}</th>
+                  <th className="px-4 py-3 text-end font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('health.table_cost')}</th>
+                  <th className="px-4 py-3 text-center font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('health.table_actions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody style={{ borderBottom: '1px solid var(--line)' }}>
                 {treatments.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
+                    <td colSpan={8} className="px-4 py-10 text-center" style={{ color: 'var(--mut)' }}>
                       {t('health.no_treatments')}
                     </td>
                   </tr>
@@ -455,25 +492,26 @@ export const HealthView: React.FC = () => {
                   treatments.map((treatment) => {
                     const animal = animals.find((a) => a.id === treatment.animalId);
                     return (
-                      <tr key={treatment.id} className="hover:bg-accent/40 transition-colors">
-                        <td className="px-4 py-3 font-mono text-muted-foreground">{treatment.administeredDate}</td>
-                        <td className="px-4 py-3 font-semibold text-foreground">
+                      <tr key={treatment.id} className="transition-colors" style={{ borderBottom: '1px solid var(--line)' }}>
+                        <td className="px-4 py-3 font-mono" style={{ color: 'var(--mut)' }}>{treatment.administeredDate}</td>
+                        <td className="px-4 py-3 font-semibold" style={{ color: 'var(--ink)' }}>
                           {animal?.tagNumber || `#${treatment.animalId}`}
                         </td>
-                        <td className="px-4 py-3 font-bold text-foreground">{treatment.medicationName}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{treatment.dosage || '-'}</td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="px-4 py-3 font-bold" style={{ color: 'var(--ink)' }}>{treatment.medicationName}</td>
+                        <td className="px-4 py-3" style={{ color: 'var(--mut)' }}>{treatment.dosage || '-'}</td>
+                        <td className="px-4 py-3" style={{ color: 'var(--mut)' }}>
                           {(treatment.withdrawalDays || 0) > 0 ? `${treatment.withdrawalDays} ${t('health.days')}` : t('health.none')}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">{treatment.notes || '-'}</td>
-                        <td className="px-4 py-3 text-end font-semibold text-foreground tabular-nums">
+                        <td className="px-4 py-3" style={{ color: 'var(--mut)' }}>{treatment.notes || '-'}</td>
+                        <td className="px-4 py-3 text-end font-semibold tabular-nums" style={{ color: 'var(--ink)' }}>
                           {treatment.cost || 0} {t('common.currency')}
                         </td>
                         <td className="px-4 py-3 text-center">
                           <div className="flex items-center justify-center space-x-1 rtl:space-x-reverse">
                             <button
                               onClick={() => handleDeleteTreatment(treatment.id)}
-                              className="p-1 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+                              className="p-1 transition-colors cursor-pointer"
+                              style={{ color: 'var(--mut)' }}
                               title={t('health.delete')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -492,11 +530,21 @@ export const HealthView: React.FC = () => {
 
       {/* MODAL 1: LANCER UNE CAMPAGNE COLLECTIVE */}
       {isCampaignModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="text-sm font-bold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-                <Users className="w-4 h-4 text-primary" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)' }}>
+          <div 
+            className="w-full max-w-lg overflow-hidden transition-all duration-200"
+            style={{
+              background: 'var(--s1)',
+              border: '1px solid var(--line)',
+              borderRadius: '1.125rem',
+              boxShadow: 'var(--sh)',
+            }}
+          >
+            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--line)' }}>
+              <h3 className="text-sm font-bold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+                <span style={{ color: 'var(--ac)' }}>
+                  <Users className="w-4 h-4" />
+                </span>
                 <span>{t('health.launch_campaign_title')}</span>
               </h3>
               <button
@@ -504,7 +552,8 @@ export const HealthView: React.FC = () => {
                   setIsCampaignModalOpen(false);
                   resetCampaignForm();
                 }}
-                className="p-1 rounded-md text-muted-foreground hover:bg-accent"
+                className="p-1 rounded-md transition-colors"
+                style={{ color: 'var(--mut)' }}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -512,14 +561,21 @@ export const HealthView: React.FC = () => {
 
             <form onSubmit={handleCreateCampaign} className="p-4 space-y-4">
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('health.vaccine_name_label')}
                 </label>
                 <input
                   type="text"
                   required
                   placeholder={t('health.medication_name_placeholder')}
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary font-bold"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all font-bold"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={campaignForm.name}
                   onChange={(e) => setCampaignForm({ ...campaignForm, name: e.target.value })}
                   autoFocus
@@ -528,33 +584,47 @@ export const HealthView: React.FC = () => {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('health.campaign_date_label')}
                   </label>
                   <input
                     type="date"
                     required
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={campaignForm.dateAdministered}
                     onChange={(e) => setCampaignForm({ ...campaignForm, dateAdministered: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('health.dosage_label_form')}
                   </label>
                   <input
                     type="text"
                     placeholder={t('health.dosage_placeholder')}
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={campaignForm.dosage}
                     onChange={(e) => setCampaignForm({ ...campaignForm, dosage: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('health.reminder_after_days')}
                   </label>
                   <input
@@ -562,7 +632,14 @@ export const HealthView: React.FC = () => {
                     min="1"
                     required
                     placeholder="21 / 30"
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary font-bold tabular-nums"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all font-bold tabular-nums"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={campaignForm.rappelDays}
                     onChange={(e) => setCampaignForm({ ...campaignForm, rappelDays: parseInt(e.target.value) || 0 })}
                   />
@@ -572,7 +649,7 @@ export const HealthView: React.FC = () => {
               {/* Animals Selection */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-[11px] font-semibold text-muted-foreground uppercase">
+                  <label className="text-[11px] font-semibold uppercase" style={{ color: 'var(--mut)' }}>
                     {t('health.animals_concerned', { selected: campaignForm.selectedAnimalIds.length, total: activeAnimals.length })}
                   </label>
                   <button
@@ -587,7 +664,8 @@ export const HealthView: React.FC = () => {
                         });
                       }
                     }}
-                    className="text-primary hover:underline text-[11px] font-semibold cursor-pointer"
+                    className="text-[11px] font-semibold cursor-pointer"
+                    style={{ color: 'var(--ac)' }}
                   >
                     {campaignForm.selectedAnimalIds.length === activeAnimals.length
                       ? t('health.deselect_all')
@@ -595,13 +673,14 @@ export const HealthView: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="max-h-36 overflow-y-auto border border-border rounded-lg p-2 space-y-1 bg-accent/20">
+                <div className="max-h-36 overflow-y-auto rounded-lg p-2 space-y-1" style={{ border: '1px solid var(--line)', background: 'var(--s2)' }}>
                   {activeAnimals.map((animal) => {
                     const isChecked = campaignForm.selectedAnimalIds.includes(animal.id);
                     return (
                       <label
                         key={animal.id}
-                        className="flex items-center space-x-2 rtl:space-x-reverse text-xs hover:bg-accent/40 p-1 rounded cursor-pointer"
+                        className="flex items-center space-x-2 rtl:space-x-reverse text-xs p-1 rounded cursor-pointer transition-colors"
+                        style={{ color: 'var(--ink)' }}
                       >
                         <input
                           type="checkbox"
@@ -619,27 +698,37 @@ export const HealthView: React.FC = () => {
                               });
                             }
                           }}
-                          className="rounded text-primary"
+                          className="rounded"
+                          style={{ accentColor: 'var(--ac)' }}
                         />
                         <span className="font-mono font-semibold">{animal.tagNumber}</span>
-                        <span className="text-muted-foreground">({animal.name || (animal.sex === 'M' ? t('health.ram') : t('health.ewe'))})</span>
+                        <span style={{ color: 'var(--mut)' }}>({animal.name || (animal.sex === 'M' ? t('health.ram') : t('health.ewe'))})</span>
                       </label>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2 border-t border-border">
+              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2" style={{ borderTop: '1px solid var(--line)' }}>
                 <button
                   type="button"
                   onClick={() => setIsCampaignModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-accent cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
+                  style={{
+                    border: '1px solid var(--line)',
+                    color: 'var(--mut)',
+                    background: 'var(--s1)',
+                  }}
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-primary text-primary-foreground px-4 py-1.5 rounded-lg text-xs font-semibold hover:bg-primary/90 transition-colors shadow-xs cursor-pointer"
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                    color: 'var(--btx)',
+                  }}
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>{t('health.create_campaign_button')}</span>
@@ -652,11 +741,21 @@ export const HealthView: React.FC = () => {
 
       {/* MODAL 2: SOIN INDIVIDUEL (LIBRE) */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="text-sm font-bold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-                <Stethoscope className="w-4 h-4 text-primary" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)' }}>
+          <div 
+            className="w-full max-w-md overflow-hidden transition-all duration-200"
+            style={{
+              background: 'var(--s1)',
+              border: '1px solid var(--line)',
+              borderRadius: '1.125rem',
+              boxShadow: 'var(--sh)',
+            }}
+          >
+            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--line)' }}>
+              <h3 className="text-sm font-bold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+                <span style={{ color: 'var(--ac)' }}>
+                  <Stethoscope className="w-4 h-4" />
+                </span>
                 <span>{t('health.individual_treatment_title')} {t('health.individual_treatment_subtitle')}</span>
               </h3>
               <button
@@ -664,7 +763,8 @@ export const HealthView: React.FC = () => {
                   setIsModalOpen(false);
                   resetForm();
                 }}
-                className="p-1 rounded-md text-muted-foreground hover:bg-accent"
+                className="p-1 rounded-md transition-colors"
+                style={{ color: 'var(--mut)' }}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -672,25 +772,32 @@ export const HealthView: React.FC = () => {
 
             <form onSubmit={handleCreateIndividualTreatment} className="p-4 space-y-4">
               {formError && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-                  <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-red-500">{formError}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'rgba(239, 68, 68, 0.13)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <X className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#EF4444' }} />
+                  <p className="text-xs" style={{ color: '#EF4444' }}>{formError}</p>
                 </div>
               )}
 
               {formSuccess && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-emerald-500">{t('health.treatment_success')}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'var(--acs)', border: '1px solid var(--acs)' }}>
+                  <Check className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--ac)' }} />
+                  <p className="text-xs" style={{ color: 'var(--ac)' }}>{t('health.treatment_success')}</p>
                 </div>
               )}
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('health.select_animal')}
                 </label>
                 <select
                   required
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={formData.animalId}
                   onChange={(e) => setFormData({ ...formData, animalId: e.target.value })}
                 >
@@ -704,14 +811,21 @@ export const HealthView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('health.medication_name_label')}
                 </label>
                 <input
                   type="text"
                   required
                   placeholder={t('health.medication_name_placeholder')}
-                  className="w-full bg-accent/40 border border-border rounded-lg px-3 py-2 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary font-bold"
+                  className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all font-bold"
+                  style={{
+                    background: 'var(--s1)',
+                    border: '1px solid var(--line)',
+                    borderRadius: '0.75rem',
+                    padding: '0.5625rem 0.8125rem',
+                    color: 'var(--ink)',
+                  }}
                   value={formData.medicationName}
                   onChange={(e) => setFormData({ ...formData, medicationName: e.target.value })}
                 />
@@ -719,26 +833,40 @@ export const HealthView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('health.disease_label')}
                   </label>
                   <input
                     type="text"
                     placeholder={t('health.disease_placeholder')}
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={formData.treatmentType}
                     onChange={(e) => setFormData({ ...formData, treatmentType: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('health.dosage_label_form')}
                   </label>
                   <input
                     type="text"
                     placeholder={t('health.dosage_placeholder')}
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={formData.dosage}
                     onChange={(e) => setFormData({ ...formData, dosage: e.target.value })}
                   />
@@ -747,47 +875,71 @@ export const HealthView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('health.treatment_date_label')}
                   </label>
                   <input
                     type="date"
                     required
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={formData.administeredDate}
                     onChange={(e) => setFormData({ ...formData, administeredDate: e.target.value })}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('health.reminder_date_optional')}
                   </label>
                   <input
                     type="date"
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={formData.rappelDate}
                     onChange={(e) => setFormData({ ...formData, rappelDate: e.target.value })}
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2 border-t border-border">
+              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2" style={{ borderTop: '1px solid var(--line)' }}>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-accent cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
+                  style={{
+                    border: '1px solid var(--line)',
+                    color: 'var(--mut)',
+                    background: 'var(--s1)',
+                  }}
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={formLoading}
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2 rounded-xl text-xs font-semibold transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                    color: 'var(--btx)',
+                    boxShadow: '0 6px 18px -6px var(--ac)',
+                  }}
                 >
                   {formLoading ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor: 'rgba(255, 255, 255, 0.3)', borderTopColor: '#fff' }} />
                       <span>{t('health.saving')}</span>
                     </>
                   ) : (
