@@ -195,6 +195,8 @@ export interface FarmSettings {
   telegram_chat_id?: string;
   telegram_notifications_enabled: boolean;
   telegram_daily_summary_time: string;
+  telegram_enabled: boolean;
+  telegram_last_summary_date?: string;
   whatsapp_number?: string;
   whatsapp_enabled: boolean;
   whatsapp_daily_summary_time: string;
@@ -212,9 +214,9 @@ export interface FarmSettingsFormData {
   registrationNumber: string;
   language: string;
   currency: string;
-  whatsappNumber?: string;
-  whatsappEnabled: boolean;
-  whatsappDailySummaryTime: string;
+  telegramChatId?: string;
+  telegramEnabled: boolean;
+  telegramDailySummaryTime: string;
 }
 
 // Mapping functions: camelCase (frontend) <-> snake_case (database)
@@ -227,9 +229,9 @@ export function toDbFarmSettings(formData: FarmSettingsFormData): Partial<FarmSe
     registration_number: formData.registrationNumber,
     language: formData.language,
     currency: formData.currency,
-    whatsapp_number: formData.whatsappNumber,
-    whatsapp_enabled: formData.whatsappEnabled,
-    whatsapp_daily_summary_time: formData.whatsappDailySummaryTime,
+    telegram_chat_id: formData.telegramChatId,
+    telegram_enabled: formData.telegramEnabled,
+    telegram_daily_summary_time: formData.telegramDailySummaryTime,
   };
 }
 
@@ -242,9 +244,9 @@ export function fromDbFarmSettings(dbSettings: FarmSettings): FarmSettingsFormDa
     registrationNumber: dbSettings.registration_number,
     language: dbSettings.language,
     currency: dbSettings.currency || 'MAD',
-    whatsappNumber: dbSettings.whatsapp_number,
-    whatsappEnabled: dbSettings.whatsapp_enabled,
-    whatsappDailySummaryTime: dbSettings.whatsapp_daily_summary_time || '20:00',
+    telegramChatId: dbSettings.telegram_chat_id,
+    telegramEnabled: dbSettings.telegram_enabled,
+    telegramDailySummaryTime: dbSettings.telegram_daily_summary_time || '20:00',
   };
 }
 

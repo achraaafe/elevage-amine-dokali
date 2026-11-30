@@ -1,5 +1,5 @@
 /**
- * Netlify Scheduled Function: Résumé quotidien WhatsApp
+ * Netlify Scheduled Function: Résumé quotidien Telegram
  * Exécuté toutes les 15 minutes
  * Envoie le résumé uniquement si l'heure actuelle (Africa/Casablanca) correspond
  * à l'heure configurée (fenêtre de 15 min) et si pas déjà envoyé aujourd'hui
@@ -11,11 +11,11 @@ exports.handler = async (event, context) => {
   try {
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const callMeBotApiKey = process.env.CALLMEBOT_API_KEY;
+    const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN;
 
-    if (!callMeBotApiKey) {
-      console.log('WhatsApp configuration missing (CALLMEBOT_API_KEY), skipping');
-      return { statusCode: 200, body: 'Skipped: CALLMEBOT_API_KEY missing' };
+    if (!telegramBotToken) {
+      console.log('Telegram configuration missing (TELEGRAM_BOT_TOKEN), skipping');
+      return { statusCode: 200, body: 'Skipped: TELEGRAM_BOT_TOKEN missing' };
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
@@ -26,20 +26,20 @@ exports.handler = async (event, context) => {
       .select('*')
       .single();
 
-    if (!settings?.whatsapp_enabled || !settings?.whatsapp_number) {
-      console.log('WhatsApp notifications disabled or number not configured, skipping');
-      return { statusCode: 200, body: 'Skipped: WhatsApp disabled or number missing' };
+    if (!settings?.telegram_enabled || !settings?.telegram_chat_id) {
+      console.log('Telegram notifications disabled or chat_id not configured, skipping');
+      return { statusCode: 200, body: 'Skipped: Telegram disabled or chat_id missing' };
     }
 
     // Vérifier si le résumé a déjà été envoyé aujourd'hui
     const today = new Date().toISOString().split('T')[0];
-    if (settings.whatsapp_last_summary_date === today) {
+    if (settings.telegram_last_summary_date === today) {
       console.log('Summary already sent today, skipping');
       return { statusCode: 200, body: 'Skipped: Already sent today' };
     }
 
     // Vérifier si l'heure actuelle correspond à l'heure configurée (fenêtre de 15 min)
-    const shouldSend = shouldSendSummary(settings.whatsapp_daily_summary_time);
+    const shouldSend = shouldSendSummary(settings.telegram_daily_summary_time);
     if (!shouldSend) {
       console.log('Not the configured time, skipping');
       return { statusCode: 200, body: 'Skipped: Not the configured time' };
@@ -96,12 +96,12 @@ exports.handler = async (event, context) => {
         .lte('date', in7DaysStr),
     ]);
 
-    // Construire le message WhatsApp
-    let message = `📊 *ملخص يومي - ${formatDate(todayStr)}*\n`;
+    // Construire le message Telegram
+    let message = `📊 <b>ملخص يومي - ${formatDate(todayStr)}</b>\n`;
     message += `${settings.farm_name || 'Élevage Ovin Sardi'}\n\n`;
 
     if (treatments.data && treatments.data.length > 0) {
-      message += `💉 *Traitements à effectuer*\n`;
+      message += `💉 <b>علاجات يجب القيام بها</b>\n`;
       treatments.data.forEach(t => {
         const animal = t.animals?.tag_number || t.animals?.name || 'N/A';
         message += `• ${animal}: ${t.medication_name} (${formatDate(t.administered_date)})\n`;
@@ -109,7 +109,7 @@ exports.handler = async (event, context) => {
     }
 
     if (gestations.data && gestations.data.length > 0) {
-      message += `\n🤰 *Mises bas prévues (7 jours)*\n`;
+      message += `\n🤰 <b>ولادات متوقعة (7 أيام)</b>\n`;
       gestations.data.forEach(g => {
         const animal = g.animals?.tag_number || g.animals?.name || 'N/A';
         message += `• ${animal}: ${formatDate(g.expected_due_date)}\n`;
@@ -117,50 +117,58 @@ exports.handler = async (event, context) => {
     }
 
     if (births.data && births.data.length > 0) {
-      message += `\n👶 *Naissances récentes*\n`;
+      message += `\n👶 <b>ولادات حديثة</b>\n`;
       births.data.forEach(b => {
         const animal = b.animals?.tag_number || b.animals?.name || 'N/A';
-        message += `• ${animal}: ${b.live_lambs} agneaux vivants (${formatDate(b.birth_date)})\n`;
+        message += `• ${animal}: ${b.live_lambs} حملان أحياء (${formatDate(b.birth_date)})\n`;
       });
     }
 
     if (tasks.data && tasks.data.length > 0) {
-      message += `\n✅ *Tâches du jour*\n`;
+      message += `\n✅ <b>مهام اليوم</b>\n`;
       tasks.data.forEach(t => {
         message += `• ${t.title}${t.due_date ? ` (${formatDate(t.due_date)})` : ''}\n`;
       });
     }
 
     if (transactions.data && transactions.data.length > 0) {
-      message += `\n💰 *Échéances de paiement*\n`;
+      message += `\n💰 <b>مواعيد الدفع</b>\n`;
       transactions.data.forEach(t => {
-        message += `• ${t.counterparty_name || 'N/A'}: ${t.amount} DH (${formatDate(t.date)})\n`;
+        message += `• ${t.counterparty_name || 'N/A'}: ${t.amount} درهم (${formatDate(t.date)})\n`;
       });
     }
 
-    if (message === `📊 *ملخص يومي - ${formatDate(todayStr)}*\n${settings.farm_name || 'Élevage Ovin Sardi'}\n\n`) {
-      message += `✨ Rien à signaler aujourd'hui\n`;
+    if (message === `📊 <b>ملخص يومي - ${formatDate(todayStr)}</b>\n${settings.farm_name || 'Élevage Ovin Sardi'}\n\n`) {
+      message += `✨ لا شيء للإبلاغ عنه اليوم\n`;
     }
 
-    message += `\n_Envoyé par Sardi Farm Manager_`;
+    message += `\n<i>أرسلت من Sardi Farm Manager</i>`;
 
-    // Envoyer via CallMeBot WhatsApp API
-    const phoneNumber = settings.whatsapp_number;
-    const whatsappUrl = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phoneNumber)}&text=${encodeURIComponent(message)}&apikey=${callMeBotApiKey}`;
+    // Envoyer via Telegram Bot API
+    const telegramUrl = `https://api.telegram.org/bot${telegramBotToken}/sendMessage`;
     
-    const response = await fetch(whatsappUrl);
-    const result = await response.text();
+    const response = await fetch(telegramUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: settings.telegram_chat_id,
+        text: message,
+        parse_mode: 'HTML',
+      }),
+    });
+    
+    const result = await response.json();
 
-    if (!result.includes('Message sent successfully')) {
-      throw new Error('Failed to send WhatsApp message: ' + result);
+    if (!result.ok) {
+      throw new Error('Failed to send Telegram message: ' + result.description);
     }
 
     // Marquer comme envoyé aujourd'hui
     await supabase
       .from('farm_settings')
-      .update({ whatsapp_last_summary_date: today });
+      .update({ telegram_last_summary_date: today });
 
-    console.log('Daily summary sent successfully via WhatsApp');
+    console.log('Daily summary sent successfully via Telegram');
     return {
       statusCode: 200,
       body: JSON.stringify({ success: true }),

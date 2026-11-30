@@ -76,50 +76,43 @@ The application provides the same comprehensive farm management features as the 
 
 ## Environment Variables
 
-For WhatsApp notifications (using CallMeBot API):
+### Telegram Bot API Setup (Free, Official)
 
-### CallMeBot API Setup (Free, Personal Use)
+1. **Create a Telegram Bot**:
+   - Open Telegram and search for @BotFather
+   - Send `/newbot` and follow the instructions
+   - Copy your bot token (format: `123456789:ABCdefGHIjklMNOpqrsTUVwxyz`)
 
-1. **Get your API key**:
-   - Go to https://www.callmebot.com/whatsapp.php
-   - Follow the steps to activate WhatsApp for your number
-   - Copy your API key
+2. **Get your Chat ID**:
+   - Open Telegram and search for @userinfobot
+   - Send any message to get your numeric Chat ID
 
-2. **Add to environment variables**:
+3. **Add to Netlify environment variables**:
    ```bash
-   CALLMEBOT_API_KEY=your_api_key_here
+   TELEGRAM_BOT_TOKEN=your_bot_token_here
    ```
 
-3. **Configure in the app**:
+4. **Configure in the app**:
    - Go to Settings (إعدادات)
-   - Enter your WhatsApp number in format: +212 661 234567
+   - Enter your Chat ID (numeric, e.g., 123456789)
    - Enable notifications
-   - Set daily summary time (default: 20:00)
+   - Set daily summary time (default: 20:00, Africa/Casablanca timezone)
 
 ### Database Migration
 
-If you're using Supabase, apply the migration to add the new columns:
+If you're using Supabase, apply the migration to add the new Telegram columns:
 
 ```sql
 ALTER TABLE public.farm_settings 
-ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'MAD',
-ADD COLUMN IF NOT EXISTS whatsapp_number TEXT,
-ADD COLUMN IF NOT EXISTS whatsapp_enabled BOOLEAN DEFAULT false,
-ADD COLUMN IF NOT EXISTS whatsapp_daily_summary_time TEXT DEFAULT '20:00',
-ADD COLUMN IF NOT EXISTS whatsapp_last_summary_date DATE;
+ADD COLUMN IF NOT EXISTS telegram_chat_id TEXT,
+ADD COLUMN IF NOT EXISTS telegram_enabled BOOLEAN DEFAULT false,
+ADD COLUMN IF NOT EXISTS telegram_daily_summary_time TEXT DEFAULT '20:00',
+ADD COLUMN IF NOT EXISTS telegram_last_summary_date DATE;
 
 NOTIFY pgrst, 'reload schema';
 ```
 
-Or use the migration file: `supabase/migrations/20241130_farm_settings_whatsapp.sql`
-
-### Alternative WhatsApp Providers
-
-If you need a more professional solution, you can replace CallMeBot with:
-- **WhatsApp Business Cloud API** (Meta) - Official, paid
-- **Twilio WhatsApp** - Professional, paid
-
-To switch providers, modify `netlify/functions/whatsapp-alert.js` and `netlify/functions/daily-summary.js`.
+Or use the migration file: `supabase/migrations/20241201_telegram_columns.sql`
 
 ## Installation
 

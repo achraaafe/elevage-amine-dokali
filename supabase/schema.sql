@@ -424,6 +424,8 @@ CREATE TABLE public.farm_settings (
     telegram_chat_id TEXT,
     telegram_notifications_enabled BOOLEAN DEFAULT false,
     telegram_daily_summary_time TEXT DEFAULT '07:00',
+    telegram_enabled BOOLEAN DEFAULT false,
+    telegram_last_summary_date DATE,
     whatsapp_number TEXT,
     whatsapp_enabled BOOLEAN DEFAULT false,
     whatsapp_daily_summary_time TEXT DEFAULT '20:00',

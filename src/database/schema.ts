@@ -161,6 +161,8 @@ export const farmSettings = sqliteTable('farm_settings', {
   telegramChatId: text('telegram_chat_id'),
   telegramNotificationsEnabled: integer('telegram_notifications_enabled', { mode: 'boolean' }).notNull(),
   telegramDailySummaryTime: text('telegram_daily_summary_time').notNull(),
+  telegramEnabled: integer('telegram_enabled', { mode: 'boolean' }).notNull().default(false),
+  telegramLastSummaryDate: text('telegram_last_summary_date'),
   whatsappNumber: text('whatsapp_number'),
   whatsappEnabled: integer('whatsapp_enabled', { mode: 'boolean' }).notNull().default(false),
   whatsappDailySummaryTime: text('whatsapp_daily_summary_time').notNull().default('20:00'),
