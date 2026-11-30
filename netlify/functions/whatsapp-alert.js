@@ -13,9 +13,16 @@ exports.handler = async (event, context) => {
   try {
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const callMeBotApiKey = process.env.CALLMEBOT_API_KEY;
     
-    if (!supabaseUrl || !supabaseServiceKey) {
-      return { statusCode: 500, body: JSON.stringify({ error: 'Missing Supabase credentials' }) };
+    if (!callMeBotApiKey) {
+      return { 
+        statusCode: 200, 
+        body: JSON.stringify({ 
+          success: false, 
+          error: 'مفتاح API CallMeBot غير موجود. يرجى إضافته في متغيرات البيئة (CALLMEBOT_API_KEY)' 
+        }) 
+      };
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
@@ -32,24 +39,13 @@ exports.handler = async (event, context) => {
         statusCode: 200, 
         body: JSON.stringify({ 
           success: false, 
-          error: 'WhatsApp notifications not enabled or number not configured' 
+          error: 'الإشعارات غير مفعلة أو رقم الواتساب غير موجود' 
         }) 
       };
     }
 
     const phoneNumber = settings.whatsapp_number;
-    const callMeBotApiKey = process.env.CALLMEBOT_API_KEY;
-
-    if (!callMeBotApiKey) {
-      return { 
-        statusCode: 500, 
-        body: JSON.stringify({ 
-          success: false, 
-          error: 'CALLMEBOT_API_KEY not configured in environment variables' 
-        }) 
-      };
-    }
-
+    
     let message = '';
     
     if (type === 'test') {
@@ -69,14 +65,30 @@ exports.handler = async (event, context) => {
     if (result.includes('Message sent successfully')) {
       return { 
         statusCode: 200, 
-        body: JSON.stringify({ success: true, message: 'WhatsApp message sent successfully' }) 
+        body: JSON.stringify({ success: true, message: 'تم إرسال الرسالة بنجاح' }) 
+      };
+    } else if (result.includes('API key not found')) {
+      return { 
+        statusCode: 200, 
+        body: JSON.stringify({ 
+          success: false, 
+          error: 'مفتاح API غير صحيح. يرجى التحقق من CALLMEBOT_API_KEY' 
+        }) 
+      };
+    } else if (result.includes('phone number not activated')) {
+      return { 
+        statusCode: 200, 
+        body: JSON.stringify({ 
+          success: false, 
+          error: 'رقم الواتساب غير مفعل على CallMeBot. يرجى تفعيله أولاً على https://www.callmebot.com/whatsapp.php' 
+        }) 
       };
     } else {
       return { 
         statusCode: 200, 
         body: JSON.stringify({ 
           success: false, 
-          error: 'Failed to send WhatsApp message: ' + result 
+          error: 'فشل إرسال الرسالة: ' + result 
         }) 
       };
     }
@@ -85,7 +97,7 @@ exports.handler = async (event, context) => {
     console.error('WhatsApp notification error:', error);
     return { 
       statusCode: 500, 
-      body: JSON.stringify({ success: false, error: error.message }) 
+      body: JSON.stringify({ success: false, error: 'حدث خطأ غير متوقع' }) 
     };
   }
 };

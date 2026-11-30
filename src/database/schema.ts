@@ -164,6 +164,7 @@ export const farmSettings = sqliteTable('farm_settings', {
   whatsappNumber: text('whatsapp_number'),
   whatsappEnabled: integer('whatsapp_enabled', { mode: 'boolean' }).notNull().default(false),
   whatsappDailySummaryTime: text('whatsapp_daily_summary_time').notNull().default('20:00'),
+  whatsappLastSummaryDate: text('whatsapp_last_summary_date'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
 });

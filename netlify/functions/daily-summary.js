@@ -1,13 +1,8 @@
 /**
  * Netlify Scheduled Function: Résumé quotidien WhatsApp
- * Exécuté tous les jours à l'heure configurée (heure du Maroc, UTC+1)
- * 
- * Envoie:
- * - Vaccins et traitements du jour et des 3 prochains jours
- * - Mises bas prévues sous 7 jours
- * - Agneaux à sevrer ou à peser
- * - Tâches du jour
- * - Échéances de paiement clients
+ * Exécuté toutes les 15 minutes
+ * Envoie le résumé uniquement si l'heure actuelle (Africa/Casablanca) correspond
+ * à l'heure configurée (fenêtre de 15 min) et si pas déjà envoyé aujourd'hui
  */
 
 const { createClient } = require('@supabase/supabase-js');
@@ -19,8 +14,8 @@ exports.handler = async (event, context) => {
     const callMeBotApiKey = process.env.CALLMEBOT_API_KEY;
 
     if (!callMeBotApiKey) {
-      console.log('WhatsApp configuration missing, skipping');
-      return { statusCode: 200, body: 'Skipped: WhatsApp config missing' };
+      console.log('WhatsApp configuration missing (CALLMEBOT_API_KEY), skipping');
+      return { statusCode: 200, body: 'Skipped: CALLMEBOT_API_KEY missing' };
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
@@ -36,12 +31,25 @@ exports.handler = async (event, context) => {
       return { statusCode: 200, body: 'Skipped: WhatsApp disabled or number missing' };
     }
 
-    const today = new Date();
-    const todayStr = today.toISOString().split('T')[0];
-    const in3Days = new Date(today);
+    // Vérifier si le résumé a déjà été envoyé aujourd'hui
+    const today = new Date().toISOString().split('T')[0];
+    if (settings.whatsapp_last_summary_date === today) {
+      console.log('Summary already sent today, skipping');
+      return { statusCode: 200, body: 'Skipped: Already sent today' };
+    }
+
+    // Vérifier si l'heure actuelle correspond à l'heure configurée (fenêtre de 15 min)
+    const shouldSend = shouldSendSummary(settings.whatsapp_daily_summary_time);
+    if (!shouldSend) {
+      console.log('Not the configured time, skipping');
+      return { statusCode: 200, body: 'Skipped: Not the configured time' };
+    }
+
+    const todayStr = today;
+    const in3Days = new Date();
     in3Days.setDate(in3Days.getDate() + 3);
     const in3DaysStr = in3Days.toISOString().split('T')[0];
-    const in7Days = new Date(today);
+    const in7Days = new Date();
     in7Days.setDate(in7Days.getDate() + 7);
     const in7DaysStr = in7Days.toISOString().split('T')[0];
 
@@ -53,14 +61,12 @@ exports.handler = async (event, context) => {
       tasks,
       transactions,
     ] = await Promise.all([
-      // Traitements des 3 prochains jours
       supabase
         .from('health_treatments')
         .select('*, animals(tag_number, name)')
         .gte('administered_date', todayStr)
         .lte('administered_date', in3DaysStr),
       
-      // Mises bas prévues sous 7 jours
       supabase
         .from('gestations')
         .select('*, animals(tag_number, name)')
@@ -68,7 +74,6 @@ exports.handler = async (event, context) => {
         .gte('expected_due_date', todayStr)
         .lte('expected_due_date', in7DaysStr),
       
-      // Naissances récentes (agneaux à sevrer/peser)
       supabase
         .from('births')
         .select('*, animals(tag_number, name)')
@@ -76,14 +81,12 @@ exports.handler = async (event, context) => {
         .order('birth_date', { ascending: false })
         .limit(10),
       
-      // Tâches du jour
       supabase
         .from('tasks')
         .select('*')
         .eq('status', 'pending')
         .lte('due_date', todayStr),
       
-      // Transactions à payer (clients)
       supabase
         .from('transactions')
         .select('*')
@@ -93,11 +96,10 @@ exports.handler = async (event, context) => {
         .lte('date', in7DaysStr),
     ]);
 
-    // Construire le message WhatsApp (format texte simple, pas HTML)
+    // Construire le message WhatsApp
     let message = `📊 *ملخص يومي - ${formatDate(todayStr)}*\n`;
     message += `${settings.farm_name || 'Élevage Ovin Sardi'}\n\n`;
 
-    // Traitements
     if (treatments.data && treatments.data.length > 0) {
       message += `💉 *Traitements à effectuer*\n`;
       treatments.data.forEach(t => {
@@ -106,7 +108,6 @@ exports.handler = async (event, context) => {
       });
     }
 
-    // Mises bas imminentes
     if (gestations.data && gestations.data.length > 0) {
       message += `\n🤰 *Mises bas prévues (7 jours)*\n`;
       gestations.data.forEach(g => {
@@ -115,7 +116,6 @@ exports.handler = async (event, context) => {
       });
     }
 
-    // Naissances récentes
     if (births.data && births.data.length > 0) {
       message += `\n👶 *Naissances récentes*\n`;
       births.data.forEach(b => {
@@ -124,7 +124,6 @@ exports.handler = async (event, context) => {
       });
     }
 
-    // Tâches
     if (tasks.data && tasks.data.length > 0) {
       message += `\n✅ *Tâches du jour*\n`;
       tasks.data.forEach(t => {
@@ -132,7 +131,6 @@ exports.handler = async (event, context) => {
       });
     }
 
-    // Paiements
     if (transactions.data && transactions.data.length > 0) {
       message += `\n💰 *Échéances de paiement*\n`;
       transactions.data.forEach(t => {
@@ -157,6 +155,11 @@ exports.handler = async (event, context) => {
       throw new Error('Failed to send WhatsApp message: ' + result);
     }
 
+    // Marquer comme envoyé aujourd'hui
+    await supabase
+      .from('farm_settings')
+      .update({ whatsapp_last_summary_date: today });
+
     console.log('Daily summary sent successfully via WhatsApp');
     return {
       statusCode: 200,
@@ -176,4 +179,22 @@ function formatDate(dateStr) {
   const date = new Date(dateStr);
   return date.toLocaleDateString('fr-MA', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
+
+function shouldSendSummary(configuredTime) {
+  // Get current time in Africa/Casablanca (UTC+1)
+  const now = new Date();
+  const casablancaTime = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Casablanca' }));
+  
+  const currentHours = casablancaTime.getHours();
+  const currentMinutes = casablancaTime.getMinutes();
+  const currentTotalMinutes = currentHours * 60 + currentMinutes;
+  
+  const [configHours, configMinutes] = configuredTime.split(':').map(Number);
+  const configTotalMinutes = configHours * 60 + configMinutes;
+  
+  // Check if current time is within 15 minutes of configured time
+  const diff = Math.abs(currentTotalMinutes - configTotalMinutes);
+  return diff <= 15;
+}
+
 

@@ -28,11 +28,10 @@
   [headers.values]
     Content-Type = "application/manifest+json"
 
-# Cron quotidien à 20:00 (heure du Maroc, UTC+1)
-# UTC 19:00 = Maroc 20:00
+# Cron toutes les 15 minutes pour vérifier l'heure d'envoi WhatsApp
 [[scheduled]]
   name = "daily-whatsapp-summary"
-  cron = "0 19 * * *"
+  cron = "*/15 * * * *"
 
 # Cron hebdomadaire le lundi à 07:00 pour le backup
 [[scheduled]]

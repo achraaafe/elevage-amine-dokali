@@ -427,6 +427,7 @@ CREATE TABLE public.farm_settings (
     whatsapp_number TEXT,
     whatsapp_enabled BOOLEAN DEFAULT false,
     whatsapp_daily_summary_time TEXT DEFAULT '20:00',
+    whatsapp_last_summary_date DATE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );

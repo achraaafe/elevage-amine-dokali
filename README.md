@@ -96,6 +96,23 @@ For WhatsApp notifications (using CallMeBot API):
    - Enable notifications
    - Set daily summary time (default: 20:00)
 
+### Database Migration
+
+If you're using Supabase, apply the migration to add the new columns:
+
+```sql
+ALTER TABLE public.farm_settings 
+ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'MAD',
+ADD COLUMN IF NOT EXISTS whatsapp_number TEXT,
+ADD COLUMN IF NOT EXISTS whatsapp_enabled BOOLEAN DEFAULT false,
+ADD COLUMN IF NOT EXISTS whatsapp_daily_summary_time TEXT DEFAULT '20:00',
+ADD COLUMN IF NOT EXISTS whatsapp_last_summary_date DATE;
+
+NOTIFY pgrst, 'reload schema';
+```
+
+Or use the migration file: `supabase/migrations/20241130_farm_settings_whatsapp.sql`
+
 ### Alternative WhatsApp Providers
 
 If you need a more professional solution, you can replace CallMeBot with:

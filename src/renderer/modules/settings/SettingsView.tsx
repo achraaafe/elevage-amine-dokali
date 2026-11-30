@@ -70,7 +70,7 @@ export const SettingsView: React.FC = () => {
     setFormSuccess(false);
     
     if (!formData.farmName.trim()) {
-      setFormError(t('settings.farm_name_required'));
+      setFormError('اسم الضيعة مطلوب');
       return;
     }
 
@@ -88,13 +88,17 @@ export const SettingsView: React.FC = () => {
         if (res.success) {
           setFormSuccess(true);
           setTimeout(() => setFormSuccess(false), 3000);
+          // Reload settings to confirm persistence
+          await loadSettings();
         } else {
-          setFormError(res.error || t('settings.save_error'));
+          const errorMsg = res.error || 'حدث خطأ أثناء الحفظ';
+          console.error('Erreur de sauvegarde:', errorMsg);
+          setFormError(errorMsg);
         }
       }
     } catch (err: any) {
       console.error('Erreur lors de la sauvegarde:', err);
-      setFormError(err.message || t('settings.generic_error'));
+      setFormError('حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.');
     } finally {
       setFormLoading(false);
     }
