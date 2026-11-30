@@ -74,6 +74,36 @@ The application provides the same comprehensive farm management features as the 
 └─────────────────────────────────────────────────────────┘
 ```
 
+## Environment Variables
+
+For WhatsApp notifications (using CallMeBot API):
+
+### CallMeBot API Setup (Free, Personal Use)
+
+1. **Get your API key**:
+   - Go to https://www.callmebot.com/whatsapp.php
+   - Follow the steps to activate WhatsApp for your number
+   - Copy your API key
+
+2. **Add to environment variables**:
+   ```bash
+   CALLMEBOT_API_KEY=your_api_key_here
+   ```
+
+3. **Configure in the app**:
+   - Go to Settings (إعدادات)
+   - Enter your WhatsApp number in format: +212 661 234567
+   - Enable notifications
+   - Set daily summary time (default: 20:00)
+
+### Alternative WhatsApp Providers
+
+If you need a more professional solution, you can replace CallMeBot with:
+- **WhatsApp Business Cloud API** (Meta) - Official, paid
+- **Twilio WhatsApp** - Professional, paid
+
+To switch providers, modify `netlify/functions/whatsapp-alert.js` and `netlify/functions/daily-summary.js`.
+
 ## Installation
 
 ### Prerequisites

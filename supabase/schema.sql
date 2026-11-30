@@ -419,10 +419,14 @@ CREATE TABLE public.farm_settings (
     registration_number TEXT DEFAULT '',
     language TEXT DEFAULT 'fr',
     theme TEXT DEFAULT 'light',
+    currency TEXT DEFAULT 'MAD',
     telegram_bot_token TEXT,
     telegram_chat_id TEXT,
     telegram_notifications_enabled BOOLEAN DEFAULT false,
     telegram_daily_summary_time TEXT DEFAULT '07:00',
+    whatsapp_number TEXT,
+    whatsapp_enabled BOOLEAN DEFAULT false,
+    whatsapp_daily_summary_time TEXT DEFAULT '20:00',
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );

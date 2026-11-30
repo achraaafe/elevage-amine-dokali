@@ -1,6 +1,6 @@
 /**
- * Netlify Scheduled Function: Résumé quotidien Telegram
- * Exécuté tous les jours à 07:00 (heure du Maroc, UTC+1)
+ * Netlify Scheduled Function: Résumé quotidien WhatsApp
+ * Exécuté tous les jours à l'heure configurée (heure du Maroc, UTC+1)
  * 
  * Envoie:
  * - Vaccins et traitements du jour et des 3 prochains jours
@@ -16,12 +16,11 @@ exports.handler = async (event, context) => {
   try {
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const telegramBotToken = process.env.TELEGRAM_BOT_TOKEN;
-    const telegramChatId = process.env.TELEGRAM_CHAT_ID;
+    const callMeBotApiKey = process.env.CALLMEBOT_API_KEY;
 
-    if (!telegramBotToken || !telegramChatId) {
-      console.log('Telegram configuration missing, skipping');
-      return { statusCode: 200, body: 'Skipped: Telegram config missing' };
+    if (!callMeBotApiKey) {
+      console.log('WhatsApp configuration missing, skipping');
+      return { statusCode: 200, body: 'Skipped: WhatsApp config missing' };
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
@@ -32,9 +31,9 @@ exports.handler = async (event, context) => {
       .select('*')
       .single();
 
-    if (!settings?.telegram_notifications_enabled) {
-      console.log('Notifications disabled, skipping');
-      return { statusCode: 200, body: 'Skipped: Notifications disabled' };
+    if (!settings?.whatsapp_enabled || !settings?.whatsapp_number) {
+      console.log('WhatsApp notifications disabled or number not configured, skipping');
+      return { statusCode: 200, body: 'Skipped: WhatsApp disabled or number missing' };
     }
 
     const today = new Date();
@@ -94,15 +93,13 @@ exports.handler = async (event, context) => {
         .lte('date', in7DaysStr),
     ]);
 
-    // Construire le message
-    let message = `
-📊 <b>Résumé Quotidien - ${formatDate(todayStr)}</b>
-${settings.farm_name || 'Élevage Ovin Sardi'}
-`;
+    // Construire le message WhatsApp (format texte simple, pas HTML)
+    let message = `📊 *ملخص يومي - ${formatDate(todayStr)}*\n`;
+    message += `${settings.farm_name || 'Élevage Ovin Sardi'}\n\n`;
 
     // Traitements
     if (treatments.data && treatments.data.length > 0) {
-      message += `\n💉 <b>Traitements à effectuer</b>\n`;
+      message += `💉 *Traitements à effectuer*\n`;
       treatments.data.forEach(t => {
         const animal = t.animals?.tag_number || t.animals?.name || 'N/A';
         message += `• ${animal}: ${t.medication_name} (${formatDate(t.administered_date)})\n`;
@@ -111,7 +108,7 @@ ${settings.farm_name || 'Élevage Ovin Sardi'}
 
     // Mises bas imminentes
     if (gestations.data && gestations.data.length > 0) {
-      message += `\n🤰 <b>Mises bas prévues (7 jours)</b>\n`;
+      message += `\n🤰 *Mises bas prévues (7 jours)*\n`;
       gestations.data.forEach(g => {
         const animal = g.animals?.tag_number || g.animals?.name || 'N/A';
         message += `• ${animal}: ${formatDate(g.expected_due_date)}\n`;
@@ -120,7 +117,7 @@ ${settings.farm_name || 'Élevage Ovin Sardi'}
 
     // Naissances récentes
     if (births.data && births.data.length > 0) {
-      message += `\n👶 <b>Naissances récentes</b>\n`;
+      message += `\n👶 *Naissances récentes*\n`;
       births.data.forEach(b => {
         const animal = b.animals?.tag_number || b.animals?.name || 'N/A';
         message += `• ${animal}: ${b.live_lambs} agneaux vivants (${formatDate(b.birth_date)})\n`;
@@ -129,7 +126,7 @@ ${settings.farm_name || 'Élevage Ovin Sardi'}
 
     // Tâches
     if (tasks.data && tasks.data.length > 0) {
-      message += `\n✅ <b>Tâches du jour</b>\n`;
+      message += `\n✅ *Tâches du jour*\n`;
       tasks.data.forEach(t => {
         message += `• ${t.title}${t.due_date ? ` (${formatDate(t.due_date)})` : ''}\n`;
       });
@@ -137,42 +134,30 @@ ${settings.farm_name || 'Élevage Ovin Sardi'}
 
     // Paiements
     if (transactions.data && transactions.data.length > 0) {
-      message += `\n💰 <b>Échéances de paiement</b>\n`;
+      message += `\n💰 *Échéances de paiement*\n`;
       transactions.data.forEach(t => {
         message += `• ${t.counterparty_name || 'N/A'}: ${t.amount} DH (${formatDate(t.date)})\n`;
       });
     }
 
-    if (message === `
-📊 <b>Résumé Quotidien - ${formatDate(todayStr)}</b>
-${settings.farm_name || 'Élevage Ovin Sardi'}
-`) {
-      message += `\n✨ Rien à signaler aujourd'hui`;
+    if (message === `📊 *ملخص يومي - ${formatDate(todayStr)}*\n${settings.farm_name || 'Élevage Ovin Sardi'}\n\n`) {
+      message += `✨ Rien à signaler aujourd'hui\n`;
     }
 
-    message += `\n\n<i>Envoyé par Sardi Farm Manager</i>`;
+    message += `\n_Envoyé par Sardi Farm Manager_`;
 
-    // Envoyer à Telegram
-    const response = await fetch(
-      `https://api.telegram.org/bot${telegramBotToken}/sendMessage`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: telegramChatId,
-          text: message,
-          parse_mode: 'HTML',
-        }),
-      }
-    );
+    // Envoyer via CallMeBot WhatsApp API
+    const phoneNumber = settings.whatsapp_number;
+    const whatsappUrl = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phoneNumber)}&text=${encodeURIComponent(message)}&apikey=${callMeBotApiKey}`;
+    
+    const response = await fetch(whatsappUrl);
+    const result = await response.text();
 
-    const result = await response.json();
-
-    if (!result.ok) {
-      throw new Error(result.description);
+    if (!result.includes('Message sent successfully')) {
+      throw new Error('Failed to send WhatsApp message: ' + result);
     }
 
-    console.log('Daily summary sent successfully');
+    console.log('Daily summary sent successfully via WhatsApp');
     return {
       statusCode: 200,
       body: JSON.stringify({ success: true }),
@@ -191,3 +176,4 @@ function formatDate(dateStr) {
   const date = new Date(dateStr);
   return date.toLocaleDateString('fr-MA', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
+

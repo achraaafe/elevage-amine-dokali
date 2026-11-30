@@ -28,11 +28,11 @@
   [headers.values]
     Content-Type = "application/manifest+json"
 
-# Cron quotidien à 07:00 (heure du Maroc, UTC+1)
-# UTC 06:00 = Maroc 07:00
+# Cron quotidien à 20:00 (heure du Maroc, UTC+1)
+# UTC 19:00 = Maroc 20:00
 [[scheduled]]
-  name = "daily-telegram-summary"
-  cron = "0 6 * * *"
+  name = "daily-whatsapp-summary"
+  cron = "0 19 * * *"
 
 # Cron hebdomadaire le lundi à 07:00 pour le backup
 [[scheduled]]

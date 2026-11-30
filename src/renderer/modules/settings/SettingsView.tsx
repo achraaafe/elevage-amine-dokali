@@ -27,8 +27,9 @@ export const SettingsView: React.FC = () => {
     currency: 'MAD',
   });
   const [notificationSettings, setNotificationSettings] = useState({
-    telegramNotificationsEnabled: true,
-    telegramDailySummaryTime: '20:00',
+    whatsappEnabled: false,
+    whatsappNumber: '',
+    whatsappDailySummaryTime: '20:00',
   });
   const [loading, setLoading] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
@@ -74,11 +75,14 @@ export const SettingsView: React.FC = () => {
     }
 
     setFormLoading(true);
-    console.log('Sauvegarde des paramètres:', formData);
+    console.log('Sauvegarde des paramètres:', { ...formData, ...notificationSettings });
 
     try {
       if (window.api) {
-        const res = await window.api.updateFarmSettings(formData);
+        const res = await window.api.updateFarmSettings({ 
+          ...formData, 
+          ...notificationSettings 
+        });
         console.log('Réponse updateFarmSettings:', res);
         
         if (res.success) {
@@ -117,7 +121,7 @@ export const SettingsView: React.FC = () => {
   const handleTestTelegram = async () => {
     setTestMessageResult(t('settings.test_sending'));
     try {
-      const response = await fetch('/.netlify/functions/telegram-alert', {
+      const response = await fetch('/.netlify/functions/whatsapp-alert', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -356,7 +360,7 @@ export const SettingsView: React.FC = () => {
         )}
       </div>
 
-      {/* Telegram Notifications Card */}
+      {/* WhatsApp Notifications Card */}
       <div 
         className="p-6 transition-all duration-200 hover:-translate-y-1"
         style={{
@@ -371,33 +375,57 @@ export const SettingsView: React.FC = () => {
           <span style={{ color: 'var(--ac)' }}>
             <Bell className="w-4 h-4" />
           </span>
-          <span>{t('settings.telegram_title')}</span>
+          <span>تنبيهات واتساب (WhatsApp)</span>
         </h3>
         <p className="text-xs mb-4" style={{ color: 'var(--mut)' }}>
-          {t('settings.telegram_description')}
+          استقبل ملخصات يومية عن حالة الضيعة عبر واتساب
         </p>
 
         <div className="space-y-4">
+          <div>
+            <label className="text-xs font-semibold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+              <span>رقم واتساب</span>
+            </label>
+            <p className="text-[10px] mb-2" style={{ color: 'var(--mut)' }}>Format international (ex: +212 661 234567)</p>
+            <input
+              type="tel"
+              placeholder="+212 661 234567"
+              className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+              style={{
+                background: 'var(--s1)',
+                border: '1px solid var(--line)',
+                borderRadius: '0.75rem',
+                padding: '0.5625rem 0.8125rem',
+                color: 'var(--ink)',
+              }}
+              value={notificationSettings.whatsappNumber}
+              onChange={(e) => setNotificationSettings({
+                ...notificationSettings,
+                whatsappNumber: e.target.value
+              })}
+            />
+          </div>
+
           <div className="flex items-center justify-between">
             <div>
-              <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>{t('settings.enable_notifications')}</label>
-              <p className="text-[10px]" style={{ color: 'var(--mut)' }}>{t('settings.notifications_subtitle')}</p>
+              <label className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>تفعيل الإشعارات</label>
+              <p className="text-[10px]" style={{ color: 'var(--mut)' }}>إرسال الملخص اليومي</p>
             </div>
             <button
               onClick={() => setNotificationSettings({
                 ...notificationSettings,
-                telegramNotificationsEnabled: !notificationSettings.telegramNotificationsEnabled
+                whatsappEnabled: !notificationSettings.whatsappEnabled
               })}
               className="w-12 h-6 rounded-full transition-colors cursor-pointer"
               style={{
-                background: notificationSettings.telegramNotificationsEnabled ? 'var(--ac)' : 'var(--s2)',
+                background: notificationSettings.whatsappEnabled ? 'var(--ac)' : 'var(--s2)',
               }}
             >
               <div
                 className="w-5 h-5 rounded-full shadow-sm transition-transform"
                 style={{
                   background: '#fff',
-                  transform: notificationSettings.telegramNotificationsEnabled ? 'translateX(1.5rem)' : 'translateX(0.125rem)',
+                  transform: notificationSettings.whatsappEnabled ? 'translateX(1.5rem)' : 'translateX(0.125rem)',
                 }}
               />
             </button>
@@ -406,9 +434,9 @@ export const SettingsView: React.FC = () => {
           <div>
             <label className="text-xs font-semibold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
               <Clock className="w-3.5 h-3.5" style={{ color: 'var(--ac)' }} />
-              <span>{t('settings.daily_summary_time')}</span>
+              <span>وقت الملخص اليومي</span>
             </label>
-            <p className="text-[10px] mb-2" style={{ color: 'var(--mut)' }}>{t('settings.daily_summary_hint')}</p>
+            <p className="text-[10px] mb-2" style={{ color: 'var(--mut)' }}>Fuseau Africa/Casablanca</p>
             <input
               type="time"
               className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
@@ -419,10 +447,10 @@ export const SettingsView: React.FC = () => {
                 padding: '0.5625rem 0.8125rem',
                 color: 'var(--ink)',
               }}
-              value={notificationSettings.telegramDailySummaryTime}
+              value={notificationSettings.whatsappDailySummaryTime}
               onChange={(e) => setNotificationSettings({
                 ...notificationSettings,
-                telegramDailySummaryTime: e.target.value
+                whatsappDailySummaryTime: e.target.value
               })}
             />
           </div>
@@ -437,7 +465,7 @@ export const SettingsView: React.FC = () => {
             }}
           >
             <Send className="w-4 h-4" style={{ color: 'var(--ac)' }} />
-            <span>{t('settings.send_test')}</span>
+            <span>إرسال رسالة تجريبية</span>
           </button>
 
           {testMessageResult && (
