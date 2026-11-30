@@ -681,9 +681,16 @@ export async function deleteTransaction(id: string): Promise<void> {
 
 export async function getFarmSettings(): Promise<FarmSettings | null> {
   const supabase = getSupabaseClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  
+  if (!user) {
+    return null;
+  }
+  
   const { data, error } = await supabase
     .from('farm_settings')
     .select('*')
+    .eq('user_id', user.id)
     .single();
   
   if (error) {
@@ -697,16 +704,26 @@ export async function getFarmSettings(): Promise<FarmSettings | null> {
 export async function updateFarmSettings(settings: Partial<FarmSettings>): Promise<FarmSettings> {
   const supabase = getSupabaseClient();
   
+  // Get current user ID from auth
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    throw new Error('User not authenticated');
+  }
+  
+  // Ensure user_id is included in settings
+  const settingsWithUserId = { ...settings, user_id: user.id };
+  
   // Upsert: soit update soit insert
   const { data: existing } = await supabase
     .from('farm_settings')
     .select('id')
+    .eq('user_id', user.id)
     .single();
   
   if (existing) {
     const { data, error } = await supabase
       .from('farm_settings')
-      .update(settings)
+      .update(settingsWithUserId)
       .eq('id', existing.id)
       .select()
       .single();
@@ -716,7 +733,7 @@ export async function updateFarmSettings(settings: Partial<FarmSettings>): Promi
   } else {
     const { data, error } = await supabase
       .from('farm_settings')
-      .insert(settings)
+      .insert(settingsWithUserId)
       .select()
       .single();
     
