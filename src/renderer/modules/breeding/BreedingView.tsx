@@ -218,15 +218,17 @@ export const BreedingView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-            <HeartHandshake className="w-5 h-5 text-primary" />
+          <h2 className="text-xl font-bold tracking-tight flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+            <span style={{ color: 'var(--ac)' }}>
+              <HeartHandshake className="w-5 h-5" />
+            </span>
             <span>{t('breeding.title')}</span>
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs mt-0.5" style={{ color: 'var(--mut)' }}>
             {t('breeding.subtitle')}
           </p>
         </div>
@@ -234,52 +236,62 @@ export const BreedingView: React.FC = () => {
         <div className="flex items-center space-x-2 rtl:space-x-reverse">
           <button
             onClick={() => setIsBreedingModalOpen(true)}
-            className="flex items-center space-x-1.5 rtl:space-x-reverse bg-primary text-primary-foreground hover:bg-primary/90 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors shadow-xs cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            style={{
+              background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+              color: 'var(--btx)',
+              boxShadow: '0 6px 18px -6px var(--ac)',
+            }}
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{t('breeding.register_breeding')}</span>
           </button>
           <button
             onClick={() => setIsBirthModalOpen(true)}
-            className="flex items-center space-x-1.5 rtl:space-x-reverse bg-secondary text-secondary-foreground hover:bg-secondary/80 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 rtl:space-x-reverse px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            style={{
+              background: 'var(--s2)',
+              border: '1px solid var(--line)',
+              color: 'var(--ink)',
+            }}
           >
-            <Baby className="w-3.5 h-3.5 text-warning" />
+            <Baby className="w-3.5 h-3.5" style={{ color: 'var(--ac)' }} />
             <span>{t('breeding.declare_birth')}</span>
           </button>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center space-x-2 rtl:space-x-reverse border-b border-border pb-2 text-xs">
+      <div className="flex items-center space-x-2 rtl:space-x-reverse pb-2 text-xs" style={{ borderBottom: '1px solid var(--line)' }}>
         <button
           onClick={() => setActiveTab('gestations')}
-          className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse ${
-            activeTab === 'gestations'
-              ? 'bg-primary text-primary-foreground shadow-xs'
-              : 'text-muted-foreground hover:bg-accent'
-          }`}
+          className="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse"
+          style={{
+            background: activeTab === 'gestations' ? 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))' : 'transparent',
+            color: activeTab === 'gestations' ? 'var(--btx)' : 'var(--mut)',
+          }}
         >
           <Clock className="w-3.5 h-3.5" />
           <span>{t('breeding.tab_gestations')} ({gestations.filter((g) => g.status === 'confirmed').length})</span>
         </button>
         <button
           onClick={() => setActiveTab('breedings')}
-          className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse ${
-            activeTab === 'breedings'
-              ? 'bg-primary text-primary-foreground shadow-xs'
-              : 'text-muted-foreground hover:bg-accent'
-          }`}
+          className="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse"
+          style={{
+            background: activeTab === 'breedings' ? 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))' : 'transparent',
+            color: activeTab === 'breedings' ? 'var(--btx)' : 'var(--mut)',
+          }}
         >
           <HeartHandshake className="w-3.5 h-3.5" />
           <span>{t('breeding.tab_breedings')} ({breedings.length})</span>
         </button>
         <button
           onClick={() => setActiveTab('births')}
-          className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse ${
-            activeTab === 'births'
-              ? 'bg-primary text-primary-foreground shadow-xs'
-              : 'text-muted-foreground hover:bg-accent'
-          }`}
+          className="px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer flex items-center space-x-1.5 rtl:space-x-reverse"
+          style={{
+            background: activeTab === 'births' ? 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))' : 'transparent',
+            color: activeTab === 'births' ? 'var(--btx)' : 'var(--mut)',
+          }}
         >
           <Baby className="w-3.5 h-3.5" />
           <span>{t('breeding.tab_births_lambing')} ({births.length})</span>
@@ -290,10 +302,18 @@ export const BreedingView: React.FC = () => {
       {activeTab === 'gestations' && (
         <div className="space-y-4">
           {gestations.filter((g) => g.status === 'confirmed').length === 0 ? (
-            <div className="bg-card border border-border rounded-xl p-12 text-center text-muted-foreground shadow-xs">
-              <Clock className="w-10 h-10 mx-auto mb-2 opacity-30 text-warning" />
-              <p className="font-semibold text-sm">{t('breeding.no_gestations')}</p>
-              <p className="text-xs mt-1">
+            <div 
+              className="p-12 text-center rounded-xl"
+              style={{
+                background: 'var(--s1)',
+                border: '1px solid var(--line)',
+                boxShadow: 'var(--sh)',
+                backdropFilter: 'blur(10px) saturate(150%)',
+              }}
+            >
+              <Clock className="w-10 h-10 mx-auto mb-2 opacity-30" style={{ color: 'var(--ac)' }} />
+              <p className="font-semibold text-sm" style={{ color: 'var(--ink)' }}>{t('breeding.no_gestations')}</p>
+              <p className="text-xs mt-1" style={{ color: 'var(--mut)' }}>
                 {t('breeding.no_gestations_hint')}
               </p>
             </div>
@@ -309,27 +329,33 @@ export const BreedingView: React.FC = () => {
                   return (
                     <div
                       key={gestation.id}
-                      className="bg-card border border-border rounded-xl p-5 shadow-xs flex flex-col justify-between space-y-4"
+                      className="p-5 rounded-xl flex flex-col justify-between space-y-4 transition-all duration-200 hover:-translate-y-1"
+                      style={{
+                        background: 'var(--s1)',
+                        border: '1px solid var(--line)',
+                        boxShadow: 'var(--sh)',
+                        backdropFilter: 'blur(10px) saturate(150%)',
+                      }}
                     >
                       <div className="flex items-start justify-between">
                         <div>
                           <div className="flex items-center space-x-1.5 rtl:space-x-reverse">
-                            <span className="text-xs font-bold text-foreground">{t('breeding.ewe_label')}</span>
-                            <span className="font-mono text-xs font-semibold text-primary">
+                            <span className="text-xs font-bold" style={{ color: 'var(--ink)' }}>{t('breeding.ewe_label')}</span>
+                            <span className="font-mono text-xs font-semibold" style={{ color: 'var(--ac)' }}>
                               {ewe?.tagNumber || `#${gestation.eweId}`}
                             </span>
                           </div>
-                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                          <p className="text-[11px] mt-0.5" style={{ color: 'var(--mut)' }}>
                             {ewe?.name ? `"${ewe.name}"` : t('breeding.pure_sardi')}
                           </p>
                         </div>
 
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            isUrgent
-                              ? 'bg-destructive/15 text-destructive animate-pulse'
-                              : 'bg-warning/15 text-warning'
-                          }`}
+                          className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                          style={{
+                            background: isUrgent ? 'rgba(239, 68, 68, 0.13)' : 'rgba(245, 158, 11, 0.13)',
+                            color: isUrgent ? '#EF4444' : '#F59E0B',
+                          }}
                         >
                           {progress.daysLeft <= 0
                             ? t('breeding.imminent')
@@ -339,24 +365,25 @@ export const BreedingView: React.FC = () => {
 
                       {/* Progress bar */}
                       <div className="space-y-1">
-                        <div className="flex justify-between text-[11px] text-muted-foreground">
+                        <div className="flex justify-between text-[11px]" style={{ color: 'var(--mut)' }}>
                           <span>{t('breeding.days_elapsed', { days: progress.elapsedDays })}</span>
-                          <span className="font-bold tabular-nums">{progress.percentage}%</span>
+                          <span className="font-bold tabular-nums" style={{ color: 'var(--ac)' }}>{progress.percentage}%</span>
                         </div>
-                        <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+                        <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'var(--s2)' }}>
                           <div
-                            className={`h-full transition-all duration-300 ${
-                              isUrgent ? 'bg-destructive' : 'bg-warning'
-                            }`}
-                            style={{ width: `${progress.percentage}%` }}
+                            className="h-full transition-all duration-300"
+                            style={{
+                              width: `${progress.percentage}%`,
+                              background: isUrgent ? '#EF4444' : 'linear-gradient(90deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                            }}
                           />
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
+                      <div className="pt-3 flex items-center justify-between text-xs" style={{ borderTop: '1px solid var(--line)', color: 'var(--mut)' }}>
                         <span className="flex items-center space-x-1 rtl:space-x-reverse">
                           <Calendar className="w-3.5 h-3.5" />
-                          <span>{t('breeding.expected_on')} <strong className="text-foreground">{gestation.expectedDueDate}</strong></span>
+                          <span>{t('breeding.expected_on')} <strong style={{ color: 'var(--ink)' }}>{gestation.expectedDueDate}</strong></span>
                         </span>
 
                         <button
@@ -370,7 +397,8 @@ export const BreedingView: React.FC = () => {
                             });
                             setIsBirthModalOpen(true);
                           }}
-                          className="text-primary hover:underline font-semibold cursor-pointer text-[11px]"
+                          className="font-semibold cursor-pointer text-[11px]"
+                          style={{ color: 'var(--ac)' }}
                         >
                           {t('breeding.declare_lambing')}
                         </button>
@@ -385,22 +413,30 @@ export const BreedingView: React.FC = () => {
 
       {/* TAB 2: HISTORIQUE DES SAILLIES */}
       {activeTab === 'breedings' && (
-        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+        <div 
+          className="rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-1"
+          style={{
+            background: 'var(--s1)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--sh)',
+            backdropFilter: 'blur(10px) saturate(150%)',
+          }}
+        >
           <div className="overflow-x-auto">
             <table className="w-full text-start text-xs">
-              <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium uppercase tracking-wider text-[11px]">
+              <thead style={{ background: 'var(--acs)', borderBottom: '1px solid var(--line)' }}>
                 <tr>
-                  <th className="px-4 py-3 text-start">{t('breeding.breeding_date_col')}</th>
-                  <th className="px-4 py-3 text-start">{t('breeding.ram_father')}</th>
-                  <th className="px-4 py-3 text-start">{t('breeding.ewe_mother')}</th>
-                  <th className="px-4 py-3 text-start">{t('breeding.mating_type')}</th>
-                  <th className="px-4 py-3 text-start">{t('breeding.remarks')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.breeding_date_col')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.ram_father')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.ewe_mother')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.mating_type')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.remarks')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody style={{ borderBottom: '1px solid var(--line)' }}>
                 {breedings.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
+                    <td colSpan={5} className="px-4 py-10 text-center" style={{ color: 'var(--mut)' }}>
                       {t('breeding.no_breedings')}
                     </td>
                   </tr>
@@ -409,21 +445,21 @@ export const BreedingView: React.FC = () => {
                     const ram = animals.find((a) => a.id === b.ramId);
                     const ewe = animals.find((a) => a.id === b.eweId);
                     return (
-                      <tr key={b.id} className="hover:bg-accent/40 transition-colors">
-                        <td className="px-4 py-3 font-mono text-muted-foreground">{b.breedingDate}</td>
-                        <td className="px-4 py-3 font-semibold text-foreground flex items-center space-x-1.5 rtl:space-x-reverse">
-                          <Shield className="w-3.5 h-3.5 text-primary" />
+                      <tr key={b.id} className="transition-colors" style={{ borderBottom: '1px solid var(--line)' }}>
+                        <td className="px-4 py-3 font-mono" style={{ color: 'var(--mut)' }}>{b.breedingDate}</td>
+                        <td className="px-4 py-3 font-semibold flex items-center space-x-1.5 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+                          <Shield className="w-3.5 h-3.5" style={{ color: 'var(--ac)' }} />
                           <span>{ram?.tagNumber || `#${b.ramId}`}</span>
-                          {ram?.name && <span className="text-muted-foreground font-normal">({ram.name})</span>}
+                          {ram?.name && <span style={{ color: 'var(--mut)', fontWeight: 'normal' }}>({ram.name})</span>}
                         </td>
-                        <td className="px-4 py-3 font-semibold text-foreground">
+                        <td className="px-4 py-3 font-semibold" style={{ color: 'var(--ink)' }}>
                           <span>{ewe?.tagNumber || `#${b.eweId}`}</span>
-                          {ewe?.name && <span className="text-muted-foreground font-normal">({ewe.name})</span>}
+                          {ewe?.name && <span style={{ color: 'var(--mut)', fontWeight: 'normal' }}>({ewe.name})</span>}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="px-4 py-3" style={{ color: 'var(--mut)' }}>
                           {b.type === 'controlled' ? t('breeding.controlled_mating') : t('breeding.natural_mating')}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">{b.notes || '-'}</td>
+                        <td className="px-4 py-3" style={{ color: 'var(--mut)' }}>{b.notes || '-'}</td>
                       </tr>
                     );
                   })
@@ -436,23 +472,31 @@ export const BreedingView: React.FC = () => {
 
       {/* TAB 3: MISES BAS & AGNELAGES */}
       {activeTab === 'births' && (
-        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+        <div 
+          className="rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-1"
+          style={{
+            background: 'var(--s1)',
+            border: '1px solid var(--line)',
+            boxShadow: 'var(--sh)',
+            backdropFilter: 'blur(10px) saturate(150%)',
+          }}
+        >
           <div className="overflow-x-auto">
             <table className="w-full text-start text-xs">
-              <thead className="bg-muted/50 border-b border-border text-muted-foreground font-medium uppercase tracking-wider text-[11px]">
+              <thead style={{ background: 'var(--acs)', borderBottom: '1px solid var(--line)' }}>
                 <tr>
-                  <th className="px-4 py-3 text-start">{t('breeding.birth_date_col')}</th>
-                  <th className="px-4 py-3 text-start">{t('breeding.mother_ewe')}</th>
-                  <th className="px-4 py-3 text-start">{t('breeding.presumed_father')}</th>
-                  <th className="px-4 py-3 text-start">{t('breeding.live_lambs_col')}</th>
-                  <th className="px-4 py-3 text-start">{t('breeding.stillborn_col')}</th>
-                  <th className="px-4 py-3 text-start">{t('breeding.birth_type_col')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.birth_date_col')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.mother_ewe')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.presumed_father')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.live_lambs_col')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.stillborn_col')}</th>
+                  <th className="px-4 py-3 text-start font-semibold uppercase tracking-wider" style={{ color: 'var(--mut)', fontSize: '11px' }}>{t('breeding.birth_type_col')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody style={{ borderBottom: '1px solid var(--line)' }}>
                 {births.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
+                    <td colSpan={6} className="px-4 py-10 text-center" style={{ color: 'var(--mut)' }}>
                       {t('breeding.no_births')}
                     </td>
                   </tr>
@@ -461,27 +505,27 @@ export const BreedingView: React.FC = () => {
                     const ewe = animals.find((a) => a.id === birth.eweId);
                     const ram = animals.find((a) => a.id === birth.ramId);
                     return (
-                      <tr key={birth.id} className="hover:bg-accent/40 transition-colors">
-                        <td className="px-4 py-3 font-mono text-muted-foreground">{birth.birthDate}</td>
-                        <td className="px-4 py-3 font-bold text-foreground">
+                      <tr key={birth.id} className="transition-colors" style={{ borderBottom: '1px solid var(--line)' }}>
+                        <td className="px-4 py-3 font-mono" style={{ color: 'var(--mut)' }}>{birth.birthDate}</td>
+                        <td className="px-4 py-3 font-bold" style={{ color: 'var(--ink)' }}>
                           {ewe?.tagNumber || `#${birth.eweId}`}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="px-4 py-3" style={{ color: 'var(--mut)' }}>
                           {ram ? ram.tagNumber : t('breeding.father_not_specified')}
                         </td>
                         <td className="px-4 py-3">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-success/15 text-success">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: 'var(--acs)', color: 'var(--ac)' }}>
                             {t('breeding.lambs_alive', { count: birth.liveLambs })}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="px-4 py-3" style={{ color: 'var(--mut)' }}>
                           {birth.stillbornLambs > 0 ? (
-                            <span className="text-destructive font-bold">{birth.stillbornLambs}</span>
+                            <span className="font-bold" style={{ color: '#EF4444' }}>{birth.stillbornLambs}</span>
                           ) : (
                             '0'
                           )}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="px-4 py-3" style={{ color: 'var(--mut)' }}>
                           {birth.deliveryType === 'normal' ? t('breeding.normal_delivery') : t('breeding.assisted_delivery')}
                         </td>
                       </tr>
@@ -496,16 +540,27 @@ export const BreedingView: React.FC = () => {
 
       {/* MODAL: NOUVELLE SAILLIE */}
       {isBreedingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="text-sm font-bold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-                <HeartHandshake className="w-4 h-4 text-primary" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)' }}>
+          <div 
+            className="w-full max-w-md overflow-hidden transition-all duration-200"
+            style={{
+              background: 'var(--s1)',
+              border: '1px solid var(--line)',
+              borderRadius: '1.125rem',
+              boxShadow: 'var(--sh)',
+            }}
+          >
+            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--line)' }}>
+              <h3 className="text-sm font-bold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+                <span style={{ color: 'var(--ac)' }}>
+                  <HeartHandshake className="w-4 h-4" />
+                </span>
                 <span>{t('breeding.register_mating_title')}</span>
               </h3>
               <button
                 onClick={() => setIsBreedingModalOpen(false)}
-                className="p-1 rounded-md text-muted-foreground hover:bg-accent"
+                className="p-1 rounded-md transition-colors"
+                style={{ color: 'var(--mut)' }}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -513,20 +568,20 @@ export const BreedingView: React.FC = () => {
 
             <form onSubmit={handleCreateBreeding} className="p-4 space-y-4">
               {formError && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-                  <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-red-500">{formError}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'rgba(239, 68, 68, 0.13)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <X className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#EF4444' }} />
+                  <p className="text-xs" style={{ color: '#EF4444' }}>{formError}</p>
                 </div>
               )}
 
               {formSuccess && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-emerald-500">{t('breeding.mating_success')}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'var(--acs)', border: '1px solid var(--acs)' }}>
+                  <Check className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--ac)' }} />
+                  <p className="text-xs" style={{ color: 'var(--ac)' }}>{t('breeding.mating_success')}</p>
                 </div>
               )}
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('breeding.ram_sardi_label')}
                 </label>
                 <AnimalSelect
@@ -538,7 +593,7 @@ export const BreedingView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                   {t('breeding.ewe_mated_label')}
                 </label>
                 <AnimalSelect
@@ -551,23 +606,37 @@ export const BreedingView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('breeding.mating_date_label')}
                   </label>
                   <input
                     type="date"
                     required
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={breedingForm.breedingDate}
                     onChange={(e) => setBreedingForm({ ...breedingForm, breedingDate: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('breeding.mode_label')}
                   </label>
                   <select
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={breedingForm.type}
                     onChange={(e) => setBreedingForm({ ...breedingForm, type: e.target.value })}
                   >
@@ -577,26 +646,36 @@ export const BreedingView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3 bg-accent/40 rounded-lg text-xs text-muted-foreground">
+              <div className="p-3 rounded-lg text-xs" style={{ background: 'var(--s2)', color: 'var(--mut)' }}>
                 {t('breeding.auto_calculation')}
               </div>
 
-              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2 border-t border-border">
+              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2" style={{ borderTop: '1px solid var(--line)' }}>
                 <button
                   type="button"
                   onClick={() => setIsBreedingModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-accent cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
+                  style={{
+                    border: '1px solid var(--line)',
+                    color: 'var(--mut)',
+                    background: 'var(--s1)',
+                  }}
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={formLoading}
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2 rounded-xl text-xs font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                    color: 'var(--btx)',
+                    boxShadow: '0 6px 18px -6px var(--ac)',
+                  }}
                 >
                   {formLoading ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor: 'rgba(255, 255, 255, 0.3)', borderTopColor: '#fff' }} />
                       <span>{t('common.saving')}</span>
                     </>
                   ) : (
@@ -614,16 +693,27 @@ export const BreedingView: React.FC = () => {
 
       {/* MODAL: DÉCLARATION DE NAISSANCE / AGNELAGE */}
       {isBirthModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between p-4 border-b border-border">
-              <h3 className="text-sm font-bold text-foreground flex items-center space-x-2 rtl:space-x-reverse">
-                <Baby className="w-4 h-4 text-warning" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0, 0, 0, 0.6)', backdropFilter: 'blur(4px)' }}>
+          <div 
+            className="w-full max-w-lg overflow-hidden transition-all duration-200"
+            style={{
+              background: 'var(--s1)',
+              border: '1px solid var(--line)',
+              borderRadius: '1.125rem',
+              boxShadow: 'var(--sh)',
+            }}
+          >
+            <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--line)' }}>
+              <h3 className="text-sm font-bold flex items-center space-x-2 rtl:space-x-reverse" style={{ color: 'var(--ink)' }}>
+                <span style={{ color: 'var(--ac)' }}>
+                  <Baby className="w-4 h-4" />
+                </span>
                 <span>{t('breeding.lambing_declaration_title')}</span>
               </h3>
               <button
                 onClick={() => setIsBirthModalOpen(false)}
-                className="p-1 rounded-md text-muted-foreground hover:bg-accent"
+                className="p-1 rounded-md transition-colors"
+                style={{ color: 'var(--mut)' }}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -631,21 +721,21 @@ export const BreedingView: React.FC = () => {
 
             <form onSubmit={handleCreateBirth} className="p-4 space-y-4">
               {formError && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-                  <X className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-red-500">{formError}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'rgba(239, 68, 68, 0.13)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <X className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: '#EF4444' }} />
+                  <p className="text-xs" style={{ color: '#EF4444' }}>{formError}</p>
                 </div>
               )}
 
               {formSuccess && (
-                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <Check className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-emerald-500">{t('breeding.lambing_success')}</p>
+                <div className="flex items-start space-x-2 rtl:space-x-reverse p-3 rounded-xl" style={{ background: 'var(--acs)', border: '1px solid var(--acs)' }}>
+                  <Check className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: 'var(--ac)' }} />
+                  <p className="text-xs" style={{ color: 'var(--ac)' }}>{t('breeding.lambing_success')}</p>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('breeding.mother_ewe_label')}
                   </label>
                   <AnimalSelect
@@ -657,7 +747,7 @@ export const BreedingView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('breeding.father_ram_label')}
                   </label>
                   <AnimalSelect
@@ -671,19 +761,26 @@ export const BreedingView: React.FC = () => {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('breeding.lambing_date_label')}
                   </label>
                   <input
                     type="date"
                     required
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={birthForm.birthDate}
                     onChange={(e) => setBirthForm({ ...birthForm, birthDate: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('breeding.live_lambs_label')}
                   </label>
                   <input
@@ -691,7 +788,14 @@ export const BreedingView: React.FC = () => {
                     min="0"
                     max="4"
                     required
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary font-bold tabular-nums"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all font-bold tabular-nums"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={birthForm.liveLambs}
                     onChange={(e) =>
                       setBirthForm({
@@ -703,14 +807,21 @@ export const BreedingView: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-muted-foreground uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase mb-1" style={{ color: 'var(--mut)' }}>
                     {t('breeding.stillborn_label')}
                   </label>
                   <input
                     type="number"
                     min="0"
                     max="4"
-                    className="w-full bg-accent/40 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-hidden focus:ring-1 focus:ring-primary tabular-nums"
+                    className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all tabular-nums"
+                    style={{
+                      background: 'var(--s1)',
+                      border: '1px solid var(--line)',
+                      borderRadius: '0.75rem',
+                      padding: '0.5625rem 0.8125rem',
+                      color: 'var(--ink)',
+                    }}
                     value={birthForm.stillbornLambs}
                     onChange={(e) =>
                       setBirthForm({
@@ -725,16 +836,17 @@ export const BreedingView: React.FC = () => {
 
               {/* Lamb Registration option */}
               {birthForm.liveLambs > 0 && (
-                <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg space-y-3">
+                <div className="p-3 rounded-lg space-y-3" style={{ background: 'var(--acs)', border: '1px solid var(--acs)' }}>
                   <div className="flex items-center space-x-2 rtl:space-x-reverse">
                     <input
                       type="checkbox"
                       id="createLambs"
                       checked={birthForm.createLambs}
                       onChange={(e) => setBirthForm({ ...birthForm, createLambs: e.target.checked })}
-                      className="rounded text-primary"
+                      className="rounded"
+                      style={{ accentColor: 'var(--ac)' }}
                     />
-                    <label htmlFor="createLambs" className="text-xs font-semibold text-foreground cursor-pointer">
+                    <label htmlFor="createLambs" className="text-xs font-semibold cursor-pointer" style={{ color: 'var(--ink)' }}>
                       {t('breeding.register_first_lamb')}
                     </label>
                   </div>
@@ -742,19 +854,33 @@ export const BreedingView: React.FC = () => {
                   {birthForm.createLambs && (
                     <div className="grid grid-cols-3 gap-2 pt-1">
                       <div>
-                        <label className="block text-[10px] text-muted-foreground uppercase">{t('breeding.tag_label')}</label>
+                        <label className="block text-[10px] uppercase" style={{ color: 'var(--mut)' }}>{t('breeding.tag_label')}</label>
                         <input
                           type="text"
                           placeholder={t('breeding.tag_placeholder')}
-                          className="w-full bg-background border border-border rounded px-2 py-1 text-xs"
+                          className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                          style={{
+                            background: 'var(--s1)',
+                            border: '1px solid var(--line)',
+                            borderRadius: '0.5rem',
+                            padding: '0.375rem 0.5rem',
+                            color: 'var(--ink)',
+                          }}
                           value={birthForm.lamb1Tag}
                           onChange={(e) => setBirthForm({ ...birthForm, lamb1Tag: e.target.value })}
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-muted-foreground uppercase">{t('breeding.sex_label')}</label>
+                        <label className="block text-[10px] uppercase" style={{ color: 'var(--mut)' }}>{t('breeding.sex_label')}</label>
                         <select
-                          className="w-full bg-background border border-border rounded px-2 py-1 text-xs"
+                          className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                          style={{
+                            background: 'var(--s1)',
+                            border: '1px solid var(--line)',
+                            borderRadius: '0.5rem',
+                            padding: '0.375rem 0.5rem',
+                            color: 'var(--ink)',
+                          }}
                           value={birthForm.lamb1Sex}
                           onChange={(e) => setBirthForm({ ...birthForm, lamb1Sex: e.target.value })}
                         >
@@ -763,11 +889,18 @@ export const BreedingView: React.FC = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[10px] text-muted-foreground uppercase">{t('breeding.weight_label')}</label>
+                        <label className="block text-[10px] uppercase" style={{ color: 'var(--mut)' }}>{t('breeding.weight_label')}</label>
                         <input
                           type="number"
                           step="0.1"
-                          className="w-full bg-background border border-border rounded px-2 py-1 text-xs"
+                          className="w-full text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ac)] transition-all"
+                          style={{
+                            background: 'var(--s1)',
+                            border: '1px solid var(--line)',
+                            borderRadius: '0.5rem',
+                            padding: '0.375rem 0.5rem',
+                            color: 'var(--ink)',
+                          }}
                           value={birthForm.lamb1Weight}
                           onChange={(e) =>
                             setBirthForm({ ...birthForm, lamb1Weight: parseFloat(e.target.value) || 4 })
@@ -779,22 +912,32 @@ export const BreedingView: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2 border-t border-border">
+              <div className="flex justify-end space-x-2 rtl:space-x-reverse pt-2" style={{ borderTop: '1px solid var(--line)' }}>
                 <button
                   type="button"
                   onClick={() => setIsBirthModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:bg-accent cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs cursor-pointer transition-all"
+                  style={{
+                    border: '1px solid var(--line)',
+                    color: 'var(--mut)',
+                    background: 'var(--s1)',
+                  }}
                 >
                   {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={formLoading}
-                  className="flex items-center space-x-1.5 rtl:space-x-reverse bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-xl text-xs font-medium hover:from-indigo-600 hover:to-purple-600 transition-all hover:scale-105 hover:shadow-lg hover:shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  className="flex items-center space-x-1.5 rtl:space-x-reverse px-4 py-2 rounded-xl text-xs font-medium transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 74%, #000))',
+                    color: 'var(--btx)',
+                    boxShadow: '0 6px 18px -6px var(--ac)',
+                  }}
                 >
                   {formLoading ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 rounded-full animate-spin" style={{ borderColor: 'rgba(255, 255, 255, 0.3)', borderTopColor: '#fff' }} />
                       <span>{t('common.saving')}</span>
                     </>
                   ) : (
