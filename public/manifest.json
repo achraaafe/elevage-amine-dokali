@@ -1,21 +1,26 @@
 {
-  "name": "Sardi Farm Manager",
-  "short_name": "Sardi Farm",
-  "description": "Gestion d'élevage ovin Sardi - Application de gestion agricole",
+  "name": "SARDI - نظام إدارة المزرعة",
+  "short_name": "SARDI",
+  "description": "نظام متكامل لإدارة المزرعة والحيوانات",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF7F0",
-  "theme_color": "#2F4A3A",
-  "orientation": "portrait-primary",
+  "background_color": "#f5f1e8",
+  "theme_color": "#4a7c59",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
   "icons": [
     {
-      "src": "/sheep-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
-  ],
-  "categories": ["agriculture", "productivity"],
-  "lang": "fr",
-  "dir": "ltr"
+  ]
 }

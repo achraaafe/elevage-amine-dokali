@@ -1,0 +1,168 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+
+:root {
+  /* SARDI CLEAN - Light Theme (default) */
+  --bg: #f6f4ec;
+  --card: #ffffff;
+  --tx: #1f2a20;
+  --mut: #6b7566;
+  --line: #e6e2d3;
+
+  --g: #2f6b3a; /* primary green */
+  --g2: #3f8a4c; /* hover green */
+  --gl: #e4f0e2; /* green tint */
+
+  --w: #d9a441; /* wheat accent */
+  --wl: #faf0d6; /* wheat tint */
+
+  --red: #c2503f; /* danger */
+
+  --sh: 0 1px 2px rgba(31,42,32,.06), 0 8px 24px -12px rgba(31,42,32,.12);
+
+  /* Radii */
+  --radius-card: 20px;
+  --radius-button: 12px;
+  --radius-input: 12px;
+  --radius-modal: 24px;
+  --radius-chip: 12px;
+  --radius-badge: 99px;
+
+  /* Font */
+  --font: 'Tajawal', sans-serif;
+}
+
+[data-theme="night"] {
+  /* SARDI CLEAN - Night Theme */
+  --bg: #111a14;
+  --card: #18241c;
+  --tx: #eaf1e6;
+  --mut: #9aaa94;
+  --line: #263629;
+
+  --g: #5fb372;
+  --g2: #7cc88c;
+  --gl: #1f3526;
+
+  --w: #e5b254;
+  --wl: #3a3220;
+
+  --red: #e0705f;
+
+  --sh: none;
+}
+
+/* Extra tokens */
+:root {
+  --error-bg: #fdecea;
+  --error-text: #7a2a1a;
+}
+
+[data-theme="night"] {
+  --error-bg: #3a1f1c;
+  --error-text: #e8a090;
+}
+
+:root {
+  --wheat-tint-text: #7a5410;
+}
+
+[data-theme="night"] {
+  --wheat-tint-text: var(--w);
+}
+
+:root {
+  --overlay: rgba(15,25,18,.5);
+}
+
+/* Base styles */
+html {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--font);
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--font);
+}
+
+/* Styled scrollbar (thin, everywhere) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mut);
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--gl), 0 0 0 1px var(--g);
+}
+
+/* Motion (respect prefers-reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .fade-in-up {
+    animation: fade-in-up 0.4s cubic-bezier(0.2, 1, 0.4, 1) forwards;
+  }
+
+  @keyframes button-lift {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-1px);
+    }
+  }
+
+  .button-lift:hover {
+    animation: button-lift 0.2s ease-out forwards;
+  }
+
+  @keyframes bar-grow {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  .bar-grow {
+    animation: bar-grow 0.5s cubic-bezier(0.2, 1, 0.4, 1) forwards;
+    transform-origin: bottom;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-up,
+  .button-lift,
+  .bar-grow {
+    animation: none;
+  }
+}
